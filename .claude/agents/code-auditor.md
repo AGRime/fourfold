@@ -26,7 +26,7 @@ If the batch is too big or doesn't hang together — sub-items that don't share 
 Goal: get into your working context everything you need to audit the batch effectively, and nothing more.
 
 1. Read `docs/AUDIT-PROCESS.md` (architecture, especially the transparency principle), `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
-2. Read `audits/<slug>/security-properties.md` in full — especially the main property paragraph. **This paragraph is your scope boundary. You file issues only for bugs that plausibly violate it.** Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+2. Read `audits/<slug>/security-properties.md` in full — especially the main property paragraph. **This paragraph is your scope boundary. You file issues only for bugs that plausibly violate it.** Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 3. Read the batch in `code-locations.md` — the file(s) you're auditing and their sub-items.
 4. Read the primary focus — open the source file(s) and skim well enough to know what's there.
 5. Navigate `failure-modes.md`: scan top-level section headings and items. Load the sections/items describing patterns that could manifest in this code.

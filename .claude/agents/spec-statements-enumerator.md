@@ -23,7 +23,7 @@ Primary-source iteration is **reading spec files in `targets/`**. Pull iteration
 
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md`. Granularity floor is **individual statement / rule / definition level** — a single MUST clause, a primitive definition, or a passage of explanatory prose. Not a whole ZIP. Not a single-sentence fragment stripped of context.
 - Read `audits/<slug>/security-properties.md` (especially the main property paragraph at the top), `failure-modes.md`, `code-locations.md`, and the current state of `spec-statements.md` in full before doing anything.
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 - Locate the spec content. `TARGET.md` lists the target's specification and design documents, most authoritative first; start there, then check `targets/` for anything it missed. Depending on the target, sources include:
   - **A main protocol specification** (LaTeX, PDF, or markdown).
   - **Improvement proposals or RFCs** (e.g. ZIPs, BIPs, EIPs) — short documents that each specify one feature or change.

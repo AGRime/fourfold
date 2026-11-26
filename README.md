@@ -17,14 +17,14 @@ Development of fourfold was funded by [Shielded Labs](https://shieldedlabs.net).
 
 ## Getting Started
 
-Make a fresh clone of fourfold for each system you audit:
+Clone fourfold once for each system or ecosystem you want to audit, and run as many audits as you like in that clone: they all share the code under audit and its description.
 
 ```
-git clone https://github.com/defuse/fourfold.git example-audit
-cd example-audit
+git clone https://github.com/defuse/fourfold.git fourfold-zcash
+cd fourfold-zcash
 ```
 
-Launch Claude Code and point it at the target:
+The code to audit goes in `targets/`. Clone it there yourself (`git clone <url> targets/<name>`; for the whole Zcash ecosystem, run `examples/zcash/clone-repos.sh`), or let `/audit-context` do it. Then launch Claude Code:
 
 ```
 claude
@@ -37,19 +37,19 @@ claude
 > /audit-validate soundness
 ```
 
-- **`/audit-context`** clones the target into `targets/` and fetches what an audit of it needs: the specs and design documents it implements (including ones in other repos, papers, and RFCs), its security-critical dependencies at the versions it pins, and past audit reports and known vulnerabilities. It writes `context/TARGET.md`, which every agent reads. If you skip it, `/audit-init` runs it for you.
+- **`/audit-context`** clones the target into `targets/` if it isn't there, and fetches what an audit of it needs: the specs and design documents it implements (including ones in other repos, papers, and RFCs), its security-critical dependencies at the versions it pins, and past audit reports and known vulnerabilities. It writes `context/TARGET.md`, which every agent reads. Run it again with another URL to add another system to the same clone. If you skip it, `/audit-init` runs it for you.
 - **`/audit-init`** helps you write the security property. This is the most important step: everything downstream is scoped by it.
 - **`/audit-expand`** fills in the four checklists, **`/audit-execute`** dispatches the auditors, and **`/audit-validate`** confirms or rejects what they filed. Confirmed findings end up in `audits/<slug>/issues/confirmed/`.
 
 Between stages, review `context/TARGET.md` and the lists in `audits/<slug>/`, and edit them freely: that is the main way to steer the audit. You can also talk to Claude while it works. Every stage is resumable; after an interruption, run the same command again.
+
+Start the next audit of the same code, say for a different property, with `/audit-init <another-slug>`. Each audit gets its own directory under `audits/` and reuses `targets/` and `context/`.
 
 To run the whole pipeline unattended, name the target and the property in one line:
 
 ```
 > /audit https://github.com/<org>/<repo> soundness: the verifier never accepts a proof of a false statement
 ```
-
-For the Zcash ecosystem, `examples/zcash/clone-repos.sh` clones zcashd, Zebra, librustzcash, the protocol spec, and related repos; run it before `/audit-context`.
 
 `docs/USAGE.md` covers the other commands (blind-spot hunting, extracting findings from run logs, variant sweeps after a confirmed bug), the directory layout, and tips. `docs/AUDIT-PROCESS.md` describes how the pipeline works.
 

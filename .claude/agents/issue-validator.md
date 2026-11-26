@@ -28,7 +28,7 @@ You have been dispatched with one **plausible issue file path** and the audit sl
 - Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
 - **CRITICAL**: Read `docs/AVOIDING-FALSE-POSITIVES.md` thoroughly — this is the single most important document for your role. Apply its patterns and checklists rigorously to each issue.
 - Read `audits/<slug>/security-properties.md` in full (you need the main property paragraph and the sub-property tree to evaluate the issue's **Violates security property** field).
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 - Read `context/research.md` if present. If the issue matches a known, already-disclosed bug, say so in Validation Information with the link: it is still valid, but it is not new.
 - Read the issue file you've been assigned.
 

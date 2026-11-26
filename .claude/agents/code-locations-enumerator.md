@@ -18,7 +18,7 @@ The priority is **completeness**. "Are all relevant files listed? Is every relev
 
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md` for the granularity rules.
 - Read `audits/<slug>/security-properties.md` (especially the main property paragraph), `failure-modes.md`, `spec-statements.md`, and `code-locations.md` in full.
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 - A file is in scope if anything in it bears on the main property, or on any current sub-property, failure mode, or spec statement. Err generously — over-inclusion is cheap (finalize mode drops empty entries), under-inclusion is expensive (missed files are invisible downstream).
 
 ## How to work

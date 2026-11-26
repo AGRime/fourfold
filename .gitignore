@@ -1,5 +1,6 @@
-# Code under audit: a directory or symlink you create.
-/targets
+# Code under audit, cloned by you or by /audit-context.
+/targets/*
+!/targets/README.md
 
 # Audit results stay local by default, so they are never pushed by accident.
 # In a private fork where you want to version your audits, delete these two lines.

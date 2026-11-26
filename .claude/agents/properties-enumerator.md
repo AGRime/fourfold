@@ -19,7 +19,7 @@ Pull iteration = **read the other three lists and add any sub-property they impl
 
 - Begin by reading `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md`. The main property paragraph at the top of `security-properties.md` and the mechanism-level granularity floor are your two constraints.
 - Read the current state of `audits/<slug>/security-properties.md`, `failure-modes.md`, `spec-statements.md`, and `code-locations.md` in the named audit directory before doing anything.
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 
 ## Process — every run does all three phases
 

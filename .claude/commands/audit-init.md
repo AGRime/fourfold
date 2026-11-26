@@ -18,6 +18,7 @@ Every agent reads `context/TARGET.md` to learn what it is auditing and where thi
 
 - If `context/TARGET.md` is missing, follow `.claude/commands/audit-context.md` now, passing it anything the user has said about what to audit. It gets the target's specs and security-critical dependencies into `targets/`, researches past audits and known bugs, and writes `context/TARGET.md`.
 - If it exists but `targets/` has changed since it was written (repos it doesn't mention, or paths it lists that are gone), refresh it the same way.
+- If `context/TARGET.md` describes several systems, ask which one this audit is about, and name it in the property's **Scope** in Step 1.
 - Show the user the **System** paragraph and anything under **Not fetched**, **Version drift**, and **Agent instructions in targets**, and ask whether it describes what they want audited. Apply their corrections to `context/TARGET.md`.
 
 ## Step 1: Elicit the security property

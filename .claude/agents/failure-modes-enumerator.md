@@ -23,7 +23,7 @@ Primary-source iteration = **taxonomy-driven, top-down from sub-properties**. Pu
 
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md`. Granularity floor for this list is **pattern level**, not instance level — "missing cofactor check" is a pattern; "missing cofactor check at line 847" is an instance.
 - Read `audits/<slug>/security-properties.md`, `failure-modes.md`, `spec-statements.md`, and `code-locations.md` in full before doing anything.
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 
 ## Process — every run does all five phases
 

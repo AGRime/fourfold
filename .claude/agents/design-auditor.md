@@ -26,7 +26,7 @@ If the batch is too big or doesn't hang together — statements that don't share
 Goal: get into your working context what you need to evaluate the design articulated by the batch's statements.
 
 1. Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
-2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and sub-properties. Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and sub-properties. Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 3. Read the batch from `spec-statements.md` — every statement is on your checklist.
 4. Navigate `failure-modes.md`: load sections describing design-level violations of the statements in your batch — e.g. Fiat-Shamir absorb patterns for FS-using statements, cofactor-check patterns for group-element statements.
 5. Navigate `code-locations.md`: load files implementing the statements in your batch. Implementation-level choices where the spec is silent are themselves design-auditable.

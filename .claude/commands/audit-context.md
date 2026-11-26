@@ -2,7 +2,9 @@
 description: Get everything an audit needs into targets/ and context/ — the target, its specs and design documents, its security-critical dependencies at the versions it pins, and research on past audits and known bugs — and describe it all in context/TARGET.md.
 ---
 
-Prepare this checkout for auditing. `$ARGUMENTS` is optional: repo URLs, package names, or a plain description of what to audit. `/audit-init` and `/audit` run this process automatically when `context/TARGET.md` is missing.
+Prepare this checkout for auditing. `$ARGUMENTS` is optional: repo URLs, package names, or a plain description of what to audit.
+
+One checkout usually holds one ecosystem (say, every repo related to Zcash) and runs many audits against it, but it can hold several unrelated systems. Running this command again with a new URL adds that system to `targets/` and to `context/TARGET.md` without disturbing what's already there. `/audit-init` and `/audit` run this process automatically when `context/TARGET.md` is missing.
 
 Every agent reads `context/TARGET.md` to learn what it is auditing and where things live, and the enumerators build their lists from what you put in `targets/` and `context/docs/`. A spec nobody fetched is a spec no auditor reads, and a dependency nobody cloned is code no auditor reads. Do not assume the user set things up correctly: they often clone only the main repo and none of its specs or dependencies. Your job is to notice what's missing and fetch it.
 
@@ -111,6 +113,8 @@ If a fetch fails because the container's firewall blocks the host, list the URL 
 ## Not fetched
 <Specs, documents, or dependencies identified but not fetched, with the reason (blocked by firewall, too many, couldn't find a matching version).>
 ```
+
+If `targets/` holds several unrelated systems, write one `TARGET.md` with the template above repeated once per system, each under a `# <System name>` heading in place of `# Target`. Code shared between systems (a common dependency) goes under the system that uses it most, with a note in the others.
 
 `TARGET.md` describes the target; it does not set the audit's scope. Scope comes from each audit's property paragraph in `security-properties.md`.
 

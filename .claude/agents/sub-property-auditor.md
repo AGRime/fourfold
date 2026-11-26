@@ -26,7 +26,7 @@ If the batch is too big or doesn't hang together — sub-properties that don't s
 Goal: get into your working context what you need to build a positive argument for each sub-property in the batch.
 
 1. Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
-2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and the batch's subtree. Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and the batch's subtree. Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 3. Navigate `code-locations.md`: load files/sub-items that implement the mechanisms your sub-properties describe. These are the "how it actually happens" side of your positive argument.
 4. Navigate `spec-statements.md`: load statements that define or constrain the rules your sub-properties depend on. These are the "what the protocol says should happen" side.
 5. Navigate `failure-modes.md`: load sections describing patterns that would break your sub-properties. Use these as a checklist against your argument — if a known failure mode would break the sub-property, is the code actually protecting against it?

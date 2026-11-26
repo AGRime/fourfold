@@ -8,7 +8,7 @@ If `$ARGUMENTS` is empty, stop and ask the user to include a property descriptio
 
 ## Before starting
 
-If `context/TARGET.md` is missing, or `targets/` has changed since it was written, follow `.claude/commands/audit-context.md` first, unattended, passing it anything in `$ARGUMENTS` that says what to audit (a repo URL, a project name). Then read `context/TARGET.md`.
+If `context/TARGET.md` is missing, or `targets/` has changed since it was written, follow `.claude/commands/audit-context.md` first, unattended, passing it anything in `$ARGUMENTS` that says what to audit (a repo URL, a project name). Then read `context/TARGET.md`. If it describes several systems, use the one `$ARGUMENTS` names (or the only plausible one) and name it in the property's Scope.
 
 ## Step 0: Parse the input
 

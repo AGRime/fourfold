@@ -26,7 +26,7 @@ If the batch is too big or doesn't hang together — items that don't share enou
 Goal: get into your working context everything you need to hunt the batch's failure modes effectively.
 
 1. Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
-2. Read `audits/<slug>/security-properties.md` in full — especially the main property paragraph. **This paragraph is your scope boundary. You file issues only for bugs that plausibly violate it.** Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it is missing, survey `targets/` yourself.
+2. Read `audits/<slug>/security-properties.md` in full — especially the main property paragraph. **This paragraph is your scope boundary. You file issues only for bugs that plausibly violate it.** Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
 3. Read the batch from `failure-modes.md` — every item in it is on your checklist.
 4. Navigate `code-locations.md`: identify which files and sub-items could plausibly exhibit any of the failure modes in your batch. Load those entries. Use sub-item descriptions as your guide.
 5. Navigate `spec-statements.md`: load statements naming rules whose negation is one of your failure modes.
