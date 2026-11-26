@@ -28,7 +28,7 @@ Primary-source iteration is **reading spec files in `targets/`**. Pull iteration
   - **A main protocol specification** (LaTeX, PDF, or markdown).
   - **Improvement proposals or RFCs** (e.g. ZIPs, BIPs, EIPs) — short documents that each specify one feature or change.
   - **Design "books"** — mdBook-format documents under `<repo>/book/src/`; start with `SUMMARY.md` for the table of contents. For some targets the book *is* the spec. For others it supplements the spec and is de facto authoritative for content the spec does not repeat: design rationale, gadget- and circuit-level constraint programs, soundness arguments, proving-system internals.
-  - **Papers, design notes, and doc comments** that the code cites as its source of truth. `/audit-context` saves the ones that aren't in a repo to `context/docs/`, with a `.txt` conversion beside each PDF.
+  - **Papers, design notes, and doc comments** that the code cites as its source of truth. `/audit-context` saves the ones that aren't in a repo to `targets/specs/`, with a `.txt` conversion beside each PDF.
   Skip duplicate copies under fork or vendored paths (`TARGET.md` lists them under **Skip**).
 - In this prompt, a **document** is one self-contained unit of the above: one proposal, one book chapter, or one section of a long spec.
 - Enumerate what's actually present; don't assume a fixed list.

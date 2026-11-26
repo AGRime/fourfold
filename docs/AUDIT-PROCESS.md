@@ -43,8 +43,9 @@ Every enumerator prompt asks agents to actually read the code and spec they're r
 context/                   # per checkout, shared by every audit
   TARGET.md                # what the target is: code, spec/design documents, dependencies, implementation groups, build/test commands
   research.md              # past audits and known vulnerabilities, with links
-  docs/                    # papers, RFCs, and reports fetched from outside targets/
-targets/                   # the target, its spec repos, and deps/<name>-<version>/
+  docs/                    # past audit reports and other reference material; not audited itself
+targets/                   # everything that could be audited: the code, its specs (repos, plus single documents
+                           #   under specs/), and security-critical dependencies under deps/<name>-<version>/
 audits/<slug>/
   security-properties.md   # main property paragraph + nested checkbox tree
   failure-modes.md         # nested checkbox tree

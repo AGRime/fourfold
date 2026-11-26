@@ -6,7 +6,7 @@ Prepare this checkout for auditing. `$ARGUMENTS` is optional: repo URLs, package
 
 One checkout usually holds one ecosystem (say, every repo related to Zcash) and runs many audits against it, but it can hold several unrelated systems. Running this command again with a new URL adds that system to `targets/` and to `context/TARGET.md` without disturbing what's already there. `/audit-init` and `/audit` run this process automatically when `context/TARGET.md` is missing.
 
-Every agent reads `context/TARGET.md` to learn what it is auditing and where things live, and the enumerators build their lists from what you put in `targets/` and `context/docs/`. A spec nobody fetched is a spec no auditor reads, and a dependency nobody cloned is code no auditor reads. Do not assume the user set things up correctly: they often clone only the main repo and none of its specs or dependencies. Your job is to notice what's missing and fetch it.
+Every agent reads `context/TARGET.md` to learn what it is auditing and where things live, and the enumerators build their lists from what you put in `targets/`. `targets/` holds everything that could be audited, specs included, since the design auditor reviews them; `context/` holds material that helps auditors but isn't audited itself, like past audit reports and research. A spec nobody fetched is a spec no auditor reads, and a dependency nobody cloned is code no auditor reads. Do not assume the user set things up correctly: they often clone only the main repo and none of its specs or dependencies. Your job is to notice what's missing and fetch it.
 
 Work unattended. Make reasonable calls yourself and record them in `TARGET.md`; the user reviews the result. Ask only when blocked: nothing to audit, or a target that looks private (see Step 6).
 
@@ -37,7 +37,7 @@ These are what `spec-statements.md` is built from, and the design auditor and ev
 Fetch what you find:
 
 - **Git repos** go to `targets/<name>/`.
-- **Single documents** (papers, RFCs, standards) go to `context/docs/<short-name>.<ext>`. Convert PDFs to text with `pdftotext -layout` and keep both, so agents can read and quote them.
+- **Single documents** (papers, RFCs, standards) go to `targets/specs/<short-name>.<ext>`. Convert PDFs to text with `pdftotext -layout` and keep both, so agents can read and quote them.
 - For each document, record its source URL, its version or date, and whether it is **normative** (the code must match it) or **informative** (rationale, background).
 
 If the target cites a paper or standard and says it deviates from it ("a modified version of ..."), fetch the original anyway. The deviations are where design bugs live.
@@ -89,7 +89,7 @@ If a fetch fails because the container's firewall blocks the host, list the URL 
 
 ## Specification and design documents
 <Most authoritative first. For each: path, source URL, version or date, what it covers, and normative or informative. Say where to start reading, e.g. `book/src/SUMMARY.md`.>
-- `targets/<repo>/<path>` or `context/docs/<file>` — <coverage>; <normative or informative>; <source, version>
+- `targets/<repo>/<path>` or `targets/specs/<file>` — <coverage>; <normative or informative>; <source, version>
 
 ## Dependencies
 <Each security-critical dependency fetched: name, pinned version, why it matters, where it is, and whether it came from the upstream repo at a tag or from the published package. Then the categories deliberately skipped.>

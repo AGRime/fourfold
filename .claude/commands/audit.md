@@ -39,21 +39,7 @@ Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md` before starting so
 
 ## Step 3: Expand
 
-Run the expansion loop identical to `/audit-expand`:
-
-For each round up to 3 rounds:
-
-1. Record current item counts.
-2. Dispatch enumerators in order, sequentially:
-   - `spec-statements-enumerator`
-   - `properties-enumerator`
-   - `code-locations-enumerator`
-   - `failure-modes-enumerator`
-3. Dispatch `organizer` to reorganize.
-4. Recount. If total new items < 3, stop.
-5. Otherwise continue (unless this was round 3).
-
-Then run the finalize pass: dispatch each of the four enumerators in **finalize** mode, **sequentially, not in parallel** (all four append to the same `dropped.md` file; parallel writes would race), to move out-of-scope or below-floor items to `dropped.md`.
+Follow `.claude/commands/audit-expand.md` for `<slug>`, all of it: the enumerator rounds, the organizer after each round, the mid-loop blindspot pass, and the finalize pass. It already runs without user input; where it would wait for the user, continue instead.
 
 Report item counts and any flagged blind spots. Continue without waiting.
 
@@ -90,7 +76,7 @@ Report:
 - Number of confirmed issues (with titles), number of invalid issues.
 - Unanchored findings flagged during execution that the user may want to consider for a follow-up enumeration round.
 - Concerns enumerators raised about the property paragraph.
-- Top-line recommendation: which confirmed issues look most severe; which deserve a `/audit-variant-sweep`; whether the user should run a follow-up `/audit-find-blindspots` pass or hand-edit a list.
+- Top-line recommendation: which confirmed issues look most severe; which deserve a `/audit-variant-sweep`; whether the user should run `/audit-extract-from-logs`, a follow-up `/audit-find-blindspots` pass, or hand-edit a list.
 
 ## Notes
 

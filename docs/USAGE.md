@@ -53,8 +53,8 @@ Auditors and validators test their hypotheses by running code where they can, an
 - `.claude/` — agent definitions (`.claude/agents/`) and slash commands (`.claude/commands/`).
 - `docs/` — audit process docs, granularity floors, false-positive guide, issue template. Read by every agent on every call.
 - `examples/` — per-target starting points: a clone script and an example `TARGET.md`.
-- `targets/` — the code being audited, its spec repos, and its security-critical dependencies under `targets/deps/`. Clone repos here yourself or let `/audit-context` do it; symlinks to checkouts elsewhere work outside the devcontainer.
-- `context/` — `TARGET.md`, `research.md`, and fetched documents under `docs/`. Shared by every audit in this checkout.
+- `targets/` — everything that could be audited: the code, its specs (spec repos alongside the code, single documents under `targets/specs/`), and its security-critical dependencies under `targets/deps/`. Clone repos here yourself or let `/audit-context` do it; symlinks to checkouts elsewhere work outside the devcontainer.
+- `context/` — material that helps auditors but isn't audited: `TARGET.md`, `research.md`, and past audit reports and other write-ups under `docs/`. Shared by every audit in this checkout.
 - `audits/<slug>/` — one directory per audit. Contains the four enumerated lists, `dropped.md`, an `issues/` tree (`plausible/`, `confirmed/`, `invalid/`), proof-of-concept harnesses under `poc/`, and per-auditor run logs under `runs/`.
 - `.devcontainer/` — sandbox definition.
 
