@@ -47,10 +47,20 @@ Clone fourfold once and run all your audits in that clone. Start Claude Code the
 
 ### 1. Get an ecosystem ready
 
-- **`/audit-ecosystem-activate zcash`** uses a built-in or saved ecosystem. It clones or updates everything into `targets/zcash/`, refreshes the research, checks that the code builds, and writes `context/zcash/TARGET.md`. Re-run it to pull the latest code.
-- **`/audit-ecosystem-new ragu https://github.com/tachyon-zcash/ragu`** defines a new one. It asks what the ecosystem should cover (everything security-relevant, or something narrower), finds every repo, spec, and security-critical dependency in scope, and writes `ecosystems/ragu/`. Review it with `git diff`, commit it, then activate it.
-- **`/audit-ecosystem-update zcash`** brings an ecosystem up to date: new or moved repos, new specs, changed dependencies, new research, and anything audits flagged as missing.
-- **Or skip ecosystems**: clone something into `targets/<name>/<repo>/` and go to step 2. `/audit-init` runs `/audit-context`, which fills in the missing specs and dependencies and writes `TARGET.md`.
+An ecosystem has to be **defined** once (written to `ecosystems/<name>/`), then **activated** in your clone (fetched into `targets/<name>/`).
+
+**If it's already defined** (`zcash` is built in, or someone committed one), activate it:
+
+- **`/audit-ecosystem-activate zcash`** clones or updates everything into `targets/zcash/`, refreshes the research, checks that the code builds, and writes `context/zcash/TARGET.md`. Re-run it to pull the latest code.
+
+**If it's new**, define it, then activate it:
+
+1. **`/audit-ecosystem-new ragu https://github.com/tachyon-zcash/ragu`** asks what the ecosystem should cover (everything security-relevant, or something narrower), finds every repo, spec, and security-critical dependency in scope, and writes `ecosystems/ragu/`. Review it with `git diff` and commit it.
+2. **`/audit-ecosystem-activate ragu`**
+
+**Later**, `/audit-ecosystem-update <name>` brings a definition up to date: new or moved repos, new specs, changed dependencies, new research, and anything audits flagged as missing.
+
+**Or skip ecosystems**: clone something into `targets/<name>/<repo>/` and go to step 2. `/audit-init` runs `/audit-context`, which fills in the missing specs and dependencies and writes `TARGET.md`.
 
 Then read `context/<name>/TARGET.md`, especially **Not fetched** and **Agent instructions in targets**.
 
@@ -86,8 +96,8 @@ Start the next audit, of the same ecosystem or another, with `/audit-init <anoth
 | Command | What it does |
 |---|---|
 | `/audit-ecosystem-new <name> <urls or description>` | Define a new ecosystem |
-| `/audit-ecosystem-update <name>` | Bring an ecosystem up to date |
 | `/audit-ecosystem-activate <name>` | Fetch an ecosystem into `targets/` and prepare it for audits |
+| `/audit-ecosystem-update <name>` | Bring an ecosystem up to date |
 | `/audit-context <name or url>` | Prepare something you cloned by hand, without an ecosystem |
 | `/audit-init <slug>` | Start an audit: pick the ecosystem, write the property |
 | `/audit-expand <slug>` | Build the four checklists |
