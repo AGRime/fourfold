@@ -5,8 +5,9 @@
 #   repo  <dir> <url> [<ref>]    clone <url> into targets/<eco>/<dir>, or fetch and update it.
 #                                <ref> is a branch to track, or a tag or commit to pin;
 #                                without it the repo tracks its default branch.
-#   doc   <file> <url>           download a spec document into targets/<eco>/specs/<file>,
-#                                re-downloading only if the server copy is newer.
+#   doc   <file> <url>           download a spec document into targets/<eco>/specs/<file>.
+#                                If the host refuses, try the Internet Archive's copy; if
+#                                that fails too, keep a copy already saved there by hand.
 #                                PDFs also get a .txt conversion beside them.
 #   rust_deps <dir> <crate>...   copy each named crate, at every version <dir>'s Cargo.lock
 #                                pins, into targets/<eco>/deps/<crate>-<version>/.
@@ -69,19 +70,34 @@ repo() {
     _update_checkout "$dir" "$path" "$ref"
 }
 
+# Download <url> to <out>; a PDF must really be a PDF (bot challenges return HTML with a 200).
+_fetch() {
+    local url=$1 out=$2 tmp="$2.part"
+    curl -fsSL --max-time 120 -o "$tmp" -- "$url" 2>/dev/null || { rm -f -- "$tmp"; return 1; }
+    case "$out" in
+        *.pdf) [ "$(head -c 5 -- "$tmp")" = "%PDF-" ] || { rm -f -- "$tmp"; return 1; } ;;
+    esac
+    mv -- "$tmp" "$out"
+}
+
 doc() {
-    local file=$1 url=$2 dir="$TARGET_DIR/specs"
-    mkdir -p "$dir"
-    echo "doc    specs/$file"
-    if [ -e "$dir/$file" ]; then
-        curl -fsSL -z "$dir/$file" -o "$dir/$file" -- "$url" || { _fail "specs/$file: download of $url failed"; return; }
+    local file=$1 url=$2 dir="$TARGET_DIR/specs" out
+    mkdir -p "$dir"; out="$dir/$file"
+    if _fetch "$url" "$out"; then
+        echo "doc    specs/$file"
+    elif _fetch "https://web.archive.org/web/2id_/$url" "$out"; then
+        # Some hosts (eprint.iacr.org) refuse scripted downloads; the Internet Archive keeps a copy.
+        echo "doc    specs/$file (from the Internet Archive; $url refused the download)"
+    elif [ -s "$out" ]; then
+        echo "have   specs/$file (download failed; keeping the copy already here)"
     else
-        curl -fsSL -o "$dir/$file" -- "$url" || { rm -f -- "$dir/$file"; _fail "specs/$file: download of $url failed"; return; }
+        _fail "specs/$file: could not download $url, and the Internet Archive has no copy. Save it by hand as $out"
+        return
     fi
     case "$file" in
         *.pdf)
             if command -v pdftotext >/dev/null; then
-                pdftotext -layout "$dir/$file" "$dir/${file%.pdf}.txt" || _fail "specs/$file: pdftotext failed"
+                pdftotext -layout "$out" "${out%.pdf}.txt" || _fail "specs/$file: pdftotext failed"
             else
                 _fail "specs/$file: pdftotext not installed, no .txt made"
             fi ;;
