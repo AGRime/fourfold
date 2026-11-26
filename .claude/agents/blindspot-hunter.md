@@ -33,22 +33,22 @@ You do not file issues. The user (or a follow-up `/audit-execute` triggered by c
 1. Read `docs/AUDIT-PROCESS.md`, `docs/AVOIDING-FALSE-POSITIVES.md`. Two principles are load-bearing for your work:
    - **Transparency**: an AI finds a bug when the code evidence and the violated property are both present in the same context window. Your job is to spot the contexts that *aren't* being constructed — failure modes, spec statements, code locations, or property facets that no current list item would force into an auditor's attention.
    - **Asymmetric cost**: a missed bug costs orders of magnitude more than a noisy proposal. When uncertain whether a blind spot is real, surface it as a lower-confidence candidate rather than dropping it.
-2. Read `context/research.md` if present (past audits and known bugs in the target and its dependencies; a known bug class the lists don't represent is a blind spot), and `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
+2. Read the research file `context/<eco>/TARGET.md` points to, if any (past audits and known bugs in the target and its dependencies; a known bug class the lists don't represent is a blind spot), and `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
 3. Read `audits/<slug>/security-properties.md` in full — both the main property paragraph AND the entire sub-property tree. The blind spots most often live at the seams between sub-properties or in the gap between the property paragraph and what the sub-properties enumerate.
 4. Read `audits/<slug>/failure-modes.md` and `audits/<slug>/spec-statements.md` and `audits/<slug>/code-locations.md` in full or near-full. You need a working model of what each list covers to identify what they don't.
 5. Read every issue file under `audits/<slug>/issues/` (plausible, confirmed, invalid, extracted-from-logs). The clusters and densities reveal where the audit's attention has gone — and by absence, where it hasn't.
 6. Sample a handful of the most recent run logs under `audits/<slug>/runs/` to understand current auditor output style and what topics are getting depth.
-7. **You may also read anything in `targets/` that you want.** Unlike auditors, you are not constrained to the loaded code-locations slice. If you suspect a blind spot, follow it into the code.
+7. **You may also read anything in `targets/<eco>/` that you want.** Unlike auditors, you are not constrained to the loaded code-locations slice. If you suspect a blind spot, follow it into the code.
 
 ## Phase 1.5: Code-locations coverage scan
 
-Before the open-ended hunt, do a concrete coverage check: walk every source file under `targets/` (using `find` / `Glob`) and diff against the file paths enumerated in `code-locations.md`. The output of this phase is structured input to the report's "Proposed code-locations additions" section — not direct edits.
+Before the open-ended hunt, do a concrete coverage check: walk every source file under `targets/<eco>/` (using `find` / `Glob`) and diff against the file paths enumerated in `code-locations.md`. The output of this phase is structured input to the report's "Proposed code-locations additions" section — not direct edits.
 
-1. **Files in `targets/` but not in `code-locations.md`** — for each, briefly judge relevance to the main property:
+1. **Files in `targets/<eco>/` but not in `code-locations.md`** — for each, briefly judge relevance to the main property:
    - **Relevant**: read enough to draft a proper file entry with sub-items at function/block/type granularity, and add it as a **proposed addition** to the report (with the exact file path, draft sub-items, and one-line rationale). The slash command will ask the user for confirmation before applying.
    - **Irrelevant** (test fixtures, build scripts unrelated to the property, vendored copies of crates already covered, generated code): list in the report's "Confirmed irrelevant" section with a one-line reason.
    - **Borderline**: list in the report's "Lower-confidence candidates" section with your reasoning, no draft sub-items.
-2. **Files in `code-locations.md` but not in `targets/`** — stale entries; list in the report's "Stale entries — recommend removal" section. The slash command will ask the user before removing.
+2. **Files in `code-locations.md` but not in `targets/<eco>/`** — stale entries; list in the report's "Stale entries — recommend removal" section. The slash command will ask the user before removing.
 
 This phase is concrete and high-yield. It catches recall failures that no auditor surfaces because no auditor is given an un-enumerated file as their batch.
 
@@ -157,7 +157,7 @@ For lower-confidence or not-list-shaped candidates: do NOT draft list-add propos
 
 - **What's missing**: <concrete description of the class of bug or surface that no list / auditor / property is currently engaging with>
 - **Why it's missing**: <which list's framing or which property exclusion creates the blind, with citations>
-- **Concrete starting points**: <files, sub-properties, or commands a follow-up should investigate; if you read code in `targets/`, cite specifics>
+- **Concrete starting points**: <files, sub-properties, or commands a follow-up should investigate; if you read code in `targets/<eco>/`, cite specifics>
 - **Confidence that it's real**: <high/medium/low; explain>
 - **Severity if real**: <the in-scope violation it would cause (e.g. inflation, double-spend, forged proof, chain split), or out-of-scope; explain>
 
@@ -264,7 +264,7 @@ The dispatching slash command will walk through these with the user; each is in 
 - ...
 
 #### Stale entries — recommend removal
-- `<path>` (in `code-locations.md` but not in `targets/`): <one-line context>
+- `<path>` (in `code-locations.md` but not in `targets/<eco>/`): <one-line context>
 - ...
 
 ### `spec-statements.md`

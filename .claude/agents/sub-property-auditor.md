@@ -26,7 +26,7 @@ If the batch is too big or doesn't hang together — sub-properties that don't s
 Goal: get into your working context what you need to build a positive argument for each sub-property in the batch.
 
 1. Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
-2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and the batch's subtree. Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
+2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and the batch's subtree. Also read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
 3. Navigate `code-locations.md`: load files/sub-items that implement the mechanisms your sub-properties describe. These are the "how it actually happens" side of your positive argument.
 4. Navigate `spec-statements.md`: load statements that define or constrain the rules your sub-properties depend on. These are the "what the protocol says should happen" side.
 5. Navigate `failure-modes.md`: load sections describing patterns that would break your sub-properties. Use these as a checklist against your argument — if a known failure mode would break the sub-property, is the code actually protecting against it?
@@ -108,6 +108,8 @@ Write `audits/<slug>/runs/sub-properties/<batch-slug>.md`:
 - **To `failure-modes.md`**: `<pattern that could break your sub-property that isn't in the list>`
 - **To `code-locations.md`**: `<file or sub-item you needed to read but wasn't in the list>`
 - **To `spec-statements.md`**: `<spec rule your argument cites that wasn't extracted>`
+
+**Missing from targets**: code, specs, or dependencies you needed but couldn't find under `targets/<eco>/` — what, why you needed it, and where it might live. The coordinator records these in `missing.md` for `/audit-ecosystem-update`.
 
 **Ambiguities / uncertainties**: items you want the user to review.
 ```

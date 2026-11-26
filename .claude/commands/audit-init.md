@@ -12,14 +12,15 @@ Initialize a new audit at `audits/$ARGUMENTS/`. The argument is the slug; if mis
 
 **Do not read any other `audits/<slug>/` directory.** Each audit is fully self-contained. Other audits have different scope, different property statements, and different seed content — reading them risks polluting the scope of this audit with another audit's biases, and is a waste of tokens. The format you need is defined in this command prompt and the docs.
 
-## Step 0: Make sure the target is ready
+## Step 0: Pick the ecosystem
 
-Every agent reads `context/TARGET.md` to learn what it is auditing and where things live.
+Each audit runs against one ecosystem: the code under review in `targets/<eco>/`, described by `context/<eco>/TARGET.md`. Several audits can share one ecosystem.
 
-- If `context/TARGET.md` is missing, follow `.claude/commands/audit-context.md` now, passing it anything the user has said about what to audit. It gets the target's specs and security-critical dependencies into `targets/`, researches past audits and known bugs, and writes `context/TARGET.md`.
-- If it exists but `targets/` has changed since it was written (repos it doesn't mention, or paths it lists that are gone), refresh it the same way.
-- If `context/TARGET.md` describes several systems, ask which one this audit is about, and name it in the property's **Scope** in Step 1.
-- Show the user the **System** paragraph and anything under **Not fetched**, **Version drift**, and **Agent instructions in targets**, and ask whether it describes what they want audited. Apply their corrections to `context/TARGET.md`.
+- If the user named one, or only one exists, use it. Otherwise list the candidates (directories in `ecosystems/` and in `targets/`) and ask.
+- If `ecosystems/<eco>/` exists but `context/<eco>/TARGET.md` doesn't, follow `.claude/commands/audit-ecosystem-activate.md` for it.
+- If the user cloned `targets/<eco>/` by hand and there's no `context/<eco>/TARGET.md`, follow `.claude/commands/audit-context.md` for it.
+- If there's nothing to audit yet, ask what to audit: suggest `/audit-ecosystem-new` for something they'll audit more than once, or a repo URL to clone into `targets/<name>/` and prepare with `/audit-context`.
+- Show the user the **System** paragraph and anything under **Not fetched**, **Version drift**, and **Agent instructions in targets**, and ask whether it describes what they want audited. Apply their corrections to `context/<eco>/TARGET.md`.
 
 ## Step 1: Elicit the security property
 
@@ -51,7 +52,8 @@ Ask the user the following, **one question at a time**, waiting for each answer 
 
 Create:
 
-- `audits/$ARGUMENTS/security-properties.md` — at the top, the property paragraph formatted as three labeled sections:
+- `audits/$ARGUMENTS/security-properties.md` — at the top, the property paragraph formatted as labeled sections:
+  - **Ecosystem**: `<eco>`, from Step 0. Agents use it to find `targets/<eco>/` and `context/<eco>/TARGET.md`.
   - **Property**: the abstract invariant statement from Step 1.2.
   - **Scope**: the "including but not limited to"-prefixed mechanism list from Step 1.2.
   - **Out of scope**: what the user named in Step 1.4, plus any exclusions that emerged from Step 1.5 clarifications.

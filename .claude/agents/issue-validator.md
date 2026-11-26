@@ -28,8 +28,8 @@ You have been dispatched with one **plausible issue file path** and the audit sl
 - Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
 - **CRITICAL**: Read `docs/AVOIDING-FALSE-POSITIVES.md` thoroughly — this is the single most important document for your role. Apply its patterns and checklists rigorously to each issue.
 - Read `audits/<slug>/security-properties.md` in full (you need the main property paragraph and the sub-property tree to evaluate the issue's **Violates security property** field).
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
-- Read `context/research.md` if present. If the issue matches a known, already-disclosed bug, say so in Validation Information with the link: it is still valid, but it is not new.
+- Read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
+- Read the research file `context/<eco>/TARGET.md` points to, if any. If the issue matches a known, already-disclosed bug, say so in Validation Information with the link: it is still valid, but it is not new.
 - Read the issue file you've been assigned.
 
 ## Validation process
@@ -70,7 +70,7 @@ The auditor was looking at one item; you're looking at a region of code in servi
 
 Regardless of outcome:
 
-1. Fill in the **Validation Information** section. Be specific: cite code, cite your reasoning, cite why you concluded real or false. Note the second-look findings: any severity escalation you applied, any related bugs you filed (with their slugs), any hint-quality observations that didn't rise to filing.
+1. Fill in the **Validation Information** section. If you needed code, specs, or dependencies that aren't under `targets/<eco>/`, list them there under **Missing from targets**. Be specific: cite code, cite your reasoning, cite why you concluded real or false. Note the second-look findings: any severity escalation you applied, any related bugs you filed (with their slugs), any hint-quality observations that didn't rise to filing.
 2. Update the **Validation Status** field at the top of the file (`Confirmed` or `Invalid`).
 3. If confirmed, update any factually-incorrect or misleading claims elsewhere in the issue (severity, description, attack scenario, impact). You may rewrite sections entirely if needed. Rename the file if the title no longer fits. **If you found a worse version of the bug, the issue should describe the worst version, not the originally-reported version.**
 4. If invalid, keep the original description and attack intact (so the user can see what was claimed), but in Validation Information explain precisely why it's not real. If the issue is almost-but-not-quite valid (a related bug exists but isn't what was reported), file the related bug as a separate plausible issue.
@@ -101,7 +101,7 @@ For Info-severity findings:
 - **Don't dismiss them as "not a bug."** They are evidence about fragility; the framework files them deliberately.
 - **Try to upgrade them.** Apply Orientation 2 with extra rigor: is there a *current* adversary that exploits this fragility today, not just a hypothetical future one? If yes, upgrade the severity.
 - **Confirm or close based on whether the fragility actually exists**, not whether it's currently exploited. "This code is correct only because of an unrelated check upstream" — that fragility is real even if the upstream check holds today. Mark confirmed at Info severity.
-- **If a verification gap is now closeable** (e.g., the upstream crate is now in `targets/`), do the verification yourself rather than carrying the gap forward. A previously-deferred gap becomes a confirmed-real-or-confirmed-not-real item.
+- **If a verification gap is now closeable** (e.g., the upstream crate is now in `targets/<eco>/`), do the verification yourself rather than carrying the gap forward. A previously-deferred gap becomes a confirmed-real-or-confirmed-not-real item.
 
 ## Common false-positive-ish outcomes to watch for
 

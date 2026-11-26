@@ -26,7 +26,7 @@ If the batch is too big or doesn't hang together — statements that don't share
 Goal: get into your working context what you need to evaluate the design articulated by the batch's statements.
 
 1. Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
-2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and sub-properties. Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
+2. Read `audits/<slug>/security-properties.md` in full — main property paragraph and sub-properties. Also read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
 3. Read the batch from `spec-statements.md` — every statement is on your checklist.
 4. Navigate `failure-modes.md`: load sections describing design-level violations of the statements in your batch — e.g. Fiat-Shamir absorb patterns for FS-using statements, cofactor-check patterns for group-element statements.
 5. Navigate `code-locations.md`: load files implementing the statements in your batch. Implementation-level choices where the spec is silent are themselves design-auditable.
@@ -105,6 +105,8 @@ Write `audits/<slug>/runs/spec-statements/<batch-slug>.md`:
 - **To `security-properties.md`**: usually empty.
 
 **Design observations** (valuable even without issues): pattern-level notes about the design — places it's robust, places it's subtle, places where the spec could be tightened.
+
+**Missing from targets**: code, specs, or dependencies you needed but couldn't find under `targets/<eco>/` — what, why you needed it, and where it might live. The coordinator records these in `missing.md` for `/audit-ecosystem-update`.
 
 **Notes**: uncertainties, things worth revisiting.
 ```

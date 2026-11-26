@@ -8,7 +8,7 @@ If `$ARGUMENTS` is empty, stop and ask the user to include a property descriptio
 
 ## Before starting
 
-If `context/TARGET.md` is missing, or `targets/` has changed since it was written, follow `.claude/commands/audit-context.md` first, unattended, passing it anything in `$ARGUMENTS` that says what to audit (a repo URL, a project name). Then read `context/TARGET.md`. If it describes several systems, use the one `$ARGUMENTS` names (or the only plausible one) and name it in the property's Scope.
+Pick the ecosystem as in `/audit-init` Step 0, without asking: the one `$ARGUMENTS` names, or the only one present. If `$ARGUMENTS` gives a repo URL instead, clone it into `targets/<repo>/<repo>/` and prepare it with `.claude/commands/audit-context.md`. If `context/<eco>/TARGET.md` is missing, follow `.claude/commands/audit-ecosystem-activate.md` (or `audit-context.md` for a hand-cloned target) first. If there's nothing to audit, stop and say so. Then read `context/<eco>/TARGET.md`.
 
 ## Step 0: Parse the input
 
@@ -28,7 +28,7 @@ If `audits/<slug>/` already exists, stop and tell the user.
 
 Create the standard structure (follows `/audit-init` output but non-interactively):
 
-- `audits/<slug>/security-properties.md` — property paragraph at top, `## Sub-properties` header, empty sub-property tree (`properties-enumerator` will populate it during Step 3).
+- `audits/<slug>/security-properties.md` — an **Ecosystem** line naming `<eco>`, then the property paragraph, `## Sub-properties` header, empty sub-property tree (`properties-enumerator` will populate it during Step 3).
 - `audits/<slug>/failure-modes.md` — `# Failure Modes` header, the 5 seed examples as top-level checkbox items.
 - `audits/<slug>/spec-statements.md` — `# Spec Statements` header, empty.
 - `audits/<slug>/code-locations.md` — `# Code Locations` header, empty.

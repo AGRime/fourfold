@@ -1,9 +1,9 @@
 # context/
 
-Written by `/audit-context` and shared by every audit in this checkout:
+Supplementary material that helps auditors but isn't audited itself, one directory per ecosystem:
 
-- `TARGET.md` — what the target is, where its specification and design documents live, its security-critical dependencies and their versions, how its code is grouped, and how to build and test it. Every agent reads it. Edit it freely.
-- `research.md` — past audits and known vulnerabilities in the target and its dependencies, with links.
-- `docs/` — past audit reports, advisories, and other write-ups that help auditors but aren't audited themselves, with a `.txt` conversion beside each PDF. Specs don't go here: they're audited too (the design audit reviews them), so they live in `targets/`, with single documents under `targets/specs/`.
+- `<ecosystem>/TARGET.md` — what's actually checked out under `targets/<ecosystem>/`: the ecosystem's description plus commits, dependency versions, build and test results, and anything not fetched. Every agent reads it. Edit it freely.
+- `<ecosystem>/docs/` — past audit reports, advisories, and other write-ups, with a `.txt` beside each PDF.
+- `<ecosystem>/research.md` — only for a target with no ecosystem. An ecosystem keeps its research in `ecosystems/<name>/research.md` so it can be shared.
 
-Everything here except this file is ignored by git: it may describe private code. Remove the `/context/*` lines from `.gitignore` to version it in a private fork.
+Written by `/audit-ecosystem-activate` and `/audit-context`. Everything here except this file is ignored by git, since it may describe private code.

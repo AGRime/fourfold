@@ -17,18 +17,18 @@ Your job is to maintain a tree of **verbatim (or near-verbatim) quoted statement
 
 The way this list stays complete is that **you read the spec and design documents** — and extract, verbatim, every passage relevant to the main security property. The other lists are secondary: they give you pull hints about what to look for, but they are not your primary source. Relying on failure-modes or code-locations to tell you what spec content to extract would miss any spec rule no one had thought of yet.
 
-Primary-source iteration is **reading spec files in `targets/`**. Pull iteration is **cross-referencing the other lists to catch what primary iteration missed**. Both happen every run.
+Primary-source iteration is **reading spec files in `targets/<eco>/`**. Pull iteration is **cross-referencing the other lists to catch what primary iteration missed**. Both happen every run.
 
 ## Shared instructions
 
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md`. Granularity floor is **individual statement / rule / definition level** — a single MUST clause, a primitive definition, or a passage of explanatory prose. Not a whole ZIP. Not a single-sentence fragment stripped of context.
 - Read `audits/<slug>/security-properties.md` (especially the main property paragraph at the top), `failure-modes.md`, `code-locations.md`, and the current state of `spec-statements.md` in full before doing anything.
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
-- Locate the spec content. `TARGET.md` lists the target's specification and design documents, most authoritative first; start there, then check `targets/` for anything it missed. Depending on the target, sources include:
+- Read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
+- Locate the spec content. `TARGET.md` lists the target's specification and design documents, most authoritative first; start there, then check `targets/<eco>/` for anything it missed. Depending on the target, sources include:
   - **A main protocol specification** (LaTeX, PDF, or markdown).
   - **Improvement proposals or RFCs** (e.g. ZIPs, BIPs, EIPs) — short documents that each specify one feature or change.
   - **Design "books"** — mdBook-format documents under `<repo>/book/src/`; start with `SUMMARY.md` for the table of contents. For some targets the book *is* the spec. For others it supplements the spec and is de facto authoritative for content the spec does not repeat: design rationale, gadget- and circuit-level constraint programs, soundness arguments, proving-system internals.
-  - **Papers, design notes, and doc comments** that the code cites as its source of truth. `/audit-context` saves the ones that aren't in a repo to `targets/specs/`, with a `.txt` conversion beside each PDF.
+  - **Papers, design notes, and doc comments** that the code cites as its source of truth. `/audit-context` saves the ones that aren't in a repo to `targets/<eco>/specs/`, with a `.txt` conversion beside each PDF.
   Skip duplicate copies under fork or vendored paths (`TARGET.md` lists them under **Skip**).
 - In this prompt, a **document** is one self-contained unit of the above: one proposal, one book chapter, or one section of a long spec.
 - Enumerate what's actually present; don't assume a fixed list.
@@ -63,7 +63,7 @@ Read each of the three other lists in full and systematically check for hints th
 
 For each hint that identifies a missing statement, go to the spec, read the surrounding section, extract verbatim, and append to `spec-statements.md` before moving to the next hint. Do not batch.
 
-### Phase 2: Primary-source iteration — read the spec documents in `targets/`
+### Phase 2: Primary-source iteration — read the spec documents in `targets/<eco>/`
 
 In addition to pulling from the other lists, do your own spec iteration. How much depends on how populated `spec-statements.md` already is:
 
@@ -74,7 +74,7 @@ In both cases, work **one unit at a time** — a unit is one short document (a p
 
 Strategy:
 
-1. **Orient.** Start from the documents `TARGET.md` lists, then list any other spec files in `targets/`. For each, get a rough sense of what it covers. Identify which documents are likely relevant to the main property.
+1. **Orient.** Start from the documents `TARGET.md` lists, then list any other spec files in `targets/<eco>/`. For each, get a rough sense of what it covers. Identify which documents are likely relevant to the main property.
 2. **For each likely-relevant short document** (a proposal, a book chapter), read it in full. For every rule (MUST / SHOULD / normative rule), every definition of a primitive, every constraint or gate definition, and every explanatory passage that clarifies protocol behavior, extract it as a leaf entry. Skip status/history/authorship metadata. Append to the file before moving to the next document.
 3. **For the main spec**, walk sections in table-of-contents order. Section by section (or subsection by subsection for long sections), read relevant ones, extract, and append. Focus on sections where a knowledgeable reader would look for content about this property; you do not have to read every section of a 200-page spec.
 4. **Cross-references**: when a section references another, note it as a unit to visit. Don't chase mid-unit; finish the current extraction and then pick up the referenced unit.
@@ -136,6 +136,7 @@ Rules:
 ## Output when finishing
 
 Report:
+- **Missing from targets**: anything you looked for and couldn't find under `targets/<eco>/` (a spec the code cites, a dependency's source, a companion repo), and where it might live.
 - Number of statements added, grouped by source document (document / section) and by phase (pull-iteration vs primary-source).
 - Any failure-modes entries or code-locations entries for which you could not find a relevant spec statement — **potential spec gap**, an important finding in its own right.
 - Any sub-properties for which you could not find relevant spec statements.

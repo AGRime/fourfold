@@ -5,7 +5,10 @@ The README covers getting started. This is the longer version.
 ## Commands
 
 ```
-> /audit-context [<url>...]       # fetch the target, its specs and dependencies, research known bugs; write context/TARGET.md
+> /audit-ecosystem-new <name> <url or description>  # create ecosystems/<name>/: clone script, description, research
+> /audit-ecosystem-update <name>  # bring an ecosystem up to date, including what audits flagged as missing
+> /audit-ecosystem-activate <name> # fetch it into targets/<name>/, refresh research, check the build, write context/<name>/TARGET.md
+> /audit-context <name or url>    # the same for something cloned into targets/<name>/ by hand, without an ecosystem
 > /audit-init <slug>              # interactive; helps write the security property paragraph
 > /audit-expand <slug>            # fills in the four checklists (up to 3 rounds)
 > /audit-find-blindspots <slug>   # adversarial pass *against the audit itself*: what is this audit not seeing?
@@ -15,7 +18,7 @@ The README covers getting started. This is the longer version.
 > /audit-variant-sweep <slug> <issue> # after a confirmed finding: find and classify every instance of its root cause
 ```
 
-Between any two stages you can hand-edit `context/TARGET.md` and the files in `audits/<slug>/`. This is the primary steering mechanism.
+Between any two stages you can hand-edit `context/<name>/TARGET.md` and the files in `audits/<slug>/`. This is the primary steering mechanism.
 
 ## How it works
 
@@ -52,16 +55,16 @@ Auditors and validators test their hypotheses by running code where they can, an
 
 - `.claude/` — agent definitions (`.claude/agents/`) and slash commands (`.claude/commands/`).
 - `docs/` — audit process docs, granularity floors, false-positive guide, issue template. Read by every agent on every call.
-- `examples/` — per-target starting points: a clone script and an example `TARGET.md`.
-- `targets/` — everything that could be audited: the code, its specs (spec repos alongside the code, single documents under `targets/specs/`), and its security-critical dependencies under `targets/deps/`. Clone repos here yourself or let `/audit-context` do it; symlinks to checkouts elsewhere work outside the devcontainer.
-- `context/` — material that helps auditors but isn't audited: `TARGET.md`, `research.md`, and past audit reports and other write-ups under `docs/`. Shared by every audit in this checkout.
+- `ecosystems/<name>/` — checked in and shared: `clone.sh`, `ECOSYSTEM.md`, `research.md`.
+- `targets/<name>/` — what's under review, one directory per ecosystem: the code, its specs (spec repos alongside the code, single documents under `specs/`), and its security-critical dependencies under `deps/`. Clone repos here yourself or let `/audit-context` do it; symlinks to checkouts elsewhere work outside the devcontainer.
+- `context/<name>/` — supplementary material that isn't audited: `TARGET.md`, past audit reports under `docs/`, and `research.md` for a target with no ecosystem.
 - `audits/<slug>/` — one directory per audit. Contains the four enumerated lists, `dropped.md`, an `issues/` tree (`plausible/`, `confirmed/`, `invalid/`), proof-of-concept harnesses under `poc/`, and per-auditor run logs under `runs/`.
 - `.devcontainer/` — sandbox definition.
 
 ## Tips
 
 - **The main property paragraph is the highest-leverage artifact.** Everything downstream depends on it being tight. Spend time on `/audit-init` — it asks the scope and blind-spot questions that stop the audit from drifting. If the audit is surfacing lots of out-of-scope findings, the property paragraph is probably too broad.
-- **Check `context/TARGET.md`.** If it misses the design book, names the wrong normative source, or lists something important under **Not fetched**, the spec-statements list is built from the wrong material and every auditor loses that context.
+- **Check `context/<name>/TARGET.md`.** If it misses the design book, names the wrong normative source, or lists something important under **Not fetched**, the spec-statements list is built from the wrong material and every auditor loses that context.
 - **Resist letting enumerate run to completion without review.** The four list files are designed to be eyeballed by a human before `/audit-execute` runs against them. If a list looks incomplete in an area you care about, hand-edit it, re-run `/audit-expand`, or run `/audit-find-blindspots` to surface what's missing.
 - **Auditor runs are resumable.** Checkboxes in the list files track progress. Re-running `/audit-execute` picks up from the first unticked item. Interrupt freely.
 - **Watch for unanchored findings.** If an auditor reports a gap it couldn't anchor to a sub-property, that's a signal that a sub-property is missing — `/audit-find-blindspots` will surface it as a proposed addition.

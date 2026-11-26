@@ -23,9 +23,9 @@ Every enumerator prompt asks agents to actually read the code and spec they're r
 
 ## Pipeline
 
-0. **`/audit-context [<url>...]`** — once per checkout, not per audit. Gets everything an audit needs into `targets/` and `context/`: the target; the specs and design documents it implements, wherever they live; its security-critical dependencies at the versions it pins; and past audit reports and known vulnerabilities (`context/research.md`). Checks that the target builds and writes `context/TARGET.md`, which every agent reads. `/audit-init`, `/audit`, and `/audit-expand` run it when `context/TARGET.md` is missing.
+0. **Get an ecosystem ready** — once per ecosystem, not per audit. An ecosystem is a checked-in recipe in `ecosystems/<eco>/` (`clone.sh`, `ECOSYSTEM.md`, `research.md`) for everything needed to audit a system. `/audit-ecosystem-new` creates one, `/audit-ecosystem-update` brings it up to date, and `/audit-ecosystem-activate` runs its clone script into `targets/<eco>/`, refreshes its research, checks it builds, and writes `context/<eco>/TARGET.md`, which every agent reads. For something cloned into `targets/<name>/` by hand, `/audit-context` does the same as a one-off. `docs/TARGET-LOOKUP.md` is the procedure all four follow. `/audit-init` runs activation or `/audit-context` when `TARGET.md` is missing.
 
-1. **`/audit-init <slug>`** — interactive. Prompts the human for a main security property paragraph (what it is, what's in scope, what's explicitly out of scope) and proposes seed examples for the user to critique. Runs `/audit-context` first if `context/TARGET.md` is missing. Writes `audits/<slug>/security-properties.md`, seeds `failure-modes.md`, creates empty `spec-statements.md`, `code-locations.md`, `dropped.md`, and issue / runs directories.
+1. **`/audit-init <slug>`** — interactive. Prompts the human for a main security property paragraph (what it is, what's in scope, what's explicitly out of scope) and proposes seed examples for the user to critique. Picks the audit's ecosystem and records it at the top of `security-properties.md`. Writes `audits/<slug>/security-properties.md`, seeds `failure-modes.md`, creates empty `spec-statements.md`, `code-locations.md`, `dropped.md`, and issue / runs directories.
 
 2. **`/audit-expand <slug>`** — runs all four enumerator agents in a fixed-point loop (cap 3 rounds). After each round, the `organizer` agent reorganizes the lists (regroup siblings, split fat categories, merge near-duplicates). Each enumerator adds items wherever they fit; items that fall outside the main property paragraph's scope, or below their list's granularity floor, are moved to `dropped.md` in a finalize pass at the end.
 
@@ -40,17 +40,21 @@ Every enumerator prompt asks agents to actually read the code and spec they're r
 ## Artifacts
 
 ```
-context/                   # per checkout, shared by every audit
-  TARGET.md                # what the target is: code, spec/design documents, dependencies, implementation groups, build/test commands
+ecosystems/<eco>/          # checked in, shared with other auditors
+  clone.sh                 # fetches everything under review into targets/<eco>/; safe to re-run
+  ECOSYSTEM.md             # scope, specs, implementation groups, skips, how to build and test
   research.md              # past audits and known vulnerabilities, with links
-  docs/                    # past audit reports and other reference material; not audited itself
-targets/                   # everything that could be audited: the code, its specs (repos, plus single documents
-                           #   under specs/), and security-critical dependencies under deps/<name>-<version>/
-audits/<slug>/
-  security-properties.md   # main property paragraph + nested checkbox tree
+targets/<eco>/             # not checked in: what's under review — the code, its specs (repos, plus single
+                           #   documents under specs/), and security-critical dependencies under deps/
+context/<eco>/             # not checked in: supplementary material, not itself audited
+  TARGET.md                # ECOSYSTEM.md plus what's actually checked out: commits, versions, build results
+  docs/                    # past audit reports and other write-ups
+audits/<slug>/             # one audit's state; many audits can share one ecosystem
+  security-properties.md   # Ecosystem line, main property paragraph, nested checkbox tree
+  missing.md               # things auditors needed that aren't in targets/<eco>/; read by /audit-ecosystem-update
   failure-modes.md         # nested checkbox tree
   spec-statements.md       # tree of quoted spec and design-document statements with ID slugs
-  code-locations.md        # file-primary tree grouped by implementation group (per context/TARGET.md); each file has sub-items describing every relevant thing inside it
+  code-locations.md        # file-primary tree grouped by implementation group (per context/<eco>/TARGET.md); each file has sub-items describing every relevant thing inside it
   dropped.md               # append-only scope/floor rejections with one-line reason per item
   issues/
     plausible/   confirmed/   invalid/

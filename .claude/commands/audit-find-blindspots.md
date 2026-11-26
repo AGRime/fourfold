@@ -22,8 +22,8 @@ Dispatch `blindspot-hunter` against `audits/$ARGUMENTS/`. The agent reads:
 1. All four list files in full (security-properties, failure-modes, spec-statements, code-locations).
 2. The complete `issues/` tree to understand finding density and clustering.
 3. A sample of recent run logs to gauge auditor depth.
-4. Source code in `targets/` it suspects is relevant to a candidate spot.
-5. A coverage-scan diff: every source file under `targets/` vs every file path in `code-locations.md`.
+4. Source code in `targets/<eco>/` it suspects is relevant to a candidate spot.
+5. A coverage-scan diff: every source file under `targets/<eco>/` vs every file path in `code-locations.md`.
 
 The agent writes a report at `audits/$ARGUMENTS/blindspots/<timestamp>.md` containing:
 

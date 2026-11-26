@@ -23,7 +23,7 @@ Primary-source iteration = **taxonomy-driven, top-down from sub-properties**. Pu
 
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md`. Granularity floor for this list is **pattern level**, not instance level — "missing cofactor check" is a pattern; "missing cofactor check at line 847" is an instance.
 - Read `audits/<slug>/security-properties.md`, `failure-modes.md`, `spec-statements.md`, and `code-locations.md` in full before doing anything.
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
+- Read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
 
 ## Process — every run does all five phases
 
@@ -96,7 +96,7 @@ Append new children/siblings to `failure-modes.md` before moving to the next exi
 
 After the structured passes (pull-negate, taxonomy coverage, walk-and-expand), step back and look at the full list plus the main property paragraph. Ask open-endedly: "What else could plausibly go wrong that I haven't captured?" Draw on any relevant knowledge:
 
-- Historical bugs in this target system that aren't reflected in current lists. `context/research.md` lists the past audit findings and known vulnerabilities `/audit-context` found, for the target and its dependencies; make sure each one's bug class is represented.
+- Historical bugs in this target system that aren't reflected in current lists. The research file `context/<eco>/TARGET.md` points to lists the past audit findings and known vulnerabilities `/audit-context` found, for the target and its dependencies; make sure each one's bug class is represented.
 - Bugs in similar systems (peer blockchain projects, other ZK systems, other value-custody protocols).
 - Academic literature on attacks against the primitives or constructions in use.
 - Your own pattern-matching intuition — "this class of system usually has problems with X."

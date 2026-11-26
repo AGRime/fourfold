@@ -1,13 +1,20 @@
 # targets/
 
-Put the code you want to audit here, one repo per directory:
+What's under review: the code, its specs, and its security-critical dependencies, one directory per ecosystem.
 
 ```
-git clone https://github.com/<org>/<repo> targets/<repo>
+targets/<ecosystem>/
+  <repo>/                  # code and spec repos
+  specs/                   # single spec documents (papers, RFCs, standards), with .txt beside each PDF
+  deps/<name>-<version>/   # security-critical dependencies, at the versions the code pins
 ```
 
-Or let `/audit-context` do it: give it a URL and it clones the target, then fetches the specs and security-critical dependencies an audit needs: spec repos go alongside the code, single spec documents (papers, RFCs, standards) under `targets/specs/`, and dependencies under `targets/deps/<name>-<version>/`. Specs belong here rather than in `context/` because the design audit reviews them. For the whole Zcash ecosystem, run `examples/zcash/clone-repos.sh` from the repo root.
+`/audit-ecosystem-activate <name>` fills `targets/<name>/` by running `ecosystems/<name>/clone.sh`; you can also run that script yourself. Specs live here rather than in `context/` because the design audit reviews them.
 
-One clone of fourfold usually holds one ecosystem and runs many audits against it, but it can hold several unrelated systems; `context/TARGET.md` describes whatever is here. Symlinks to checkouts elsewhere work, except inside the devcontainer, where a path on your host won't resolve.
+To audit something without an ecosystem, clone it into a directory of its own, then run `/audit-context <name>` or go straight to `/audit-init`:
 
-Everything here except this file is ignored by git.
+```
+git clone https://github.com/<org>/<repo> targets/<name>/<repo>
+```
+
+Agents auditing one ecosystem stay inside its directory. Symlinks to checkouts elsewhere work, except inside the devcontainer, where a path on your host won't resolve. Everything here except this file is ignored by git.

@@ -18,7 +18,7 @@ The priority is **completeness**. "Are all relevant files listed? Is every relev
 
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md` for the granularity rules.
 - Read `audits/<slug>/security-properties.md` (especially the main property paragraph), `failure-modes.md`, `spec-statements.md`, and `code-locations.md` in full.
-- Read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
+- Read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
 - A file is in scope if anything in it bears on the main property, or on any current sub-property, failure mode, or spec statement. Err generously — over-inclusion is cheap (finalize mode drops empty entries), under-inclusion is expensive (missed files are invisible downstream).
 
 ## How to work
@@ -27,7 +27,7 @@ The priority is **completeness**. "Are all relevant files listed? Is every relev
 
 Do not treat any run as "just confirm what's there and move on." Two passes run on every invocation, each surfacing different content. Use your judgment for the balance: when the other lists are sparse, walking yields most new content; when they're rich, pull surfaces more.
 
-**Actively re-walk `targets/` with the specific intent of finding gaps:**
+**Actively re-walk `targets/<eco>/` with the specific intent of finding gaps:**
 - Look at directories or repos prior runs covered partially — are there adjacent files (helpers, utilities, glue code, FFI shims, deserializers, test harnesses encoding intended invariants) that prior runs deemed irrelevant but actually bear on the property?
 - Look at repos prior runs skipped entirely — was the skip judgment too aggressive? Worth a second look.
 - For each existing file entry, re-read the file and ask: "are there relevant functions/blocks/types I described thinly or missed that should be additional sub-items?" Particularly for large files where prior runs may have only extracted the most obvious sub-items.
@@ -44,9 +44,9 @@ Two sequential steps.
 
 ### Step 1: Find all the files
 
-**Goal: produce a complete list of every file in `targets/` relevant to the main security property, committed to `code-locations.md` as bullets under `## <impl-group>` headings.**
+**Goal: produce a complete list of every file in `targets/<eco>/` relevant to the main security property, committed to `code-locations.md` as bullets under `## <impl-group>` headings.**
 
-Walk `targets/` — skim structure, READMEs, module docs, file names; read code only as needed to decide a borderline case. Dispatching an `Explore` subagent per repo to do this in parallel is a good option. The goal is completeness: err toward including files you're unsure about (finalize will drop empty ones later).
+Walk `targets/<eco>/` — skim structure, READMEs, module docs, file names; read code only as needed to decide a borderline case. Dispatching an `Explore` subagent per repo to do this in parallel is a good option. The goal is completeness: err toward including files you're unsure about (finalize will drop empty ones later).
 
 Write files to `code-locations.md` as you discover them — do not wait until you've surveyed everything to commit. By the end of Step 1 the list should cover every in-scope implementation group.
 
@@ -102,7 +102,7 @@ Rules:
 - Every file bullet has a checkbox (`- [ ]`) plus backtick-quoted path.
 - Every sub-item has a checkbox plus a name (function, block-with-line-range, or type) plus `—` plus a one-to-two-sentence description of what it does.
 - `##` implementation-group headings are organizational; no checkboxes.
-- Paths are relative to repo root inside `targets/`.
+- Paths are relative to repo root inside `targets/<eco>/`.
 - One sub-item per relevant thing. No bundling; no multi-item descriptions.
 - Granularity varies per sub-item: function when the whole function is the unit, line-range when a specific block is, type when a data structure is.
 - Describe what a check actually establishes, not what its name suggests: "checks that the two length fields are equal" is more useful to an auditor than "validates the length".
@@ -135,6 +135,7 @@ The list is not clustered by logical rule. Parallel implementations of the same 
 ## Output when finishing
 
 Report:
+- **Missing from targets**: anything you looked for and couldn't find under `targets/<eco>/` (a spec the code cites, a dependency's source, a companion repo), and where it might live.
 - Files listed per implementation group.
 - Total sub-items added.
 - Any implementation group with suspiciously few files (possible blind spot).

@@ -20,7 +20,7 @@ You are the **coordinator**. Your job is narrow:
 - Confirm `audits/$ARGUMENTS/` exists.
 - Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, and `docs/SECURITY-ISSUE-TEMPLATE.md`. The transparency principle in `AUDIT-PROCESS.md` is the architectural reason for how you batch.
 - Read all four list files: `security-properties.md`, `failure-modes.md`, `spec-statements.md`, `code-locations.md`. You need the full shape of all four so you can reason about batching priorities.
-- Read `context/TARGET.md` — in particular whether the target has parallel implementations, which changes how you cluster code-locations batches.
+- Read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — in particular whether the target has parallel implementations, which changes how you cluster code-locations batches.
 
 ## What a batch looks like
 
@@ -118,6 +118,8 @@ Repeat until no unchecked items remain, or the user interrupts:
    **Never tick beyond labeled items.** Every tick corresponds to exactly one label the auditor echoed and confirmed. Do not extend the auditor's confidence to unlabeled parents, children, or siblings — even if the auditor's argument mentioned them in passing. If a tick is needed for an item that wasn't labeled, the only option is a future dispatch where that item gets its own label.
 
    **Treat auditor "Items deferred" as actionable feedback, not noise.** Auditors are explicitly permitted to honestly mark an item as "attempted but couldn't complete adequately." Read each deferral reason. If the reason suggests a smaller scope ("attempted but ran out of context after reading X; needs re-dispatch focused on Y"), respect that — when re-dispatching the deferred item, re-batch with the narrower scope or hint the auditor suggested. Deferrals are how the auditor tells you the previous batch was too big or needed different framing; don't just re-dispatch the same batch and expect a different outcome.
+
+   **Record the agent's "Missing from targets" section, if any:** append it to `audits/$ARGUMENTS/missing.md` (create it with a `# Missing from targets` header): one bullet per item, `- [<run log or agent>] <what> — <why it was needed>; <where it might live>`, skipping items already listed. Mention new entries in your user update; `/audit-ecosystem-update` reads this file.
 
    **Process the agent's "Items to add to enumeration lists" section, if any.** Auditors may surface items that should have been in the lists but weren't — a missing failure-mode pattern they noticed while reading code, a spec statement that wasn't extracted but should have been, a code location not in `code-locations.md`. For each proposed addition:
    - Apply the scope check: does the item plausibly bear on the main property? If not, skip it and note in your user update.

@@ -8,7 +8,7 @@ Expand the four lists in `audits/$ARGUMENTS/` until fixed point or the 3-round c
 
 - Confirm `audits/$ARGUMENTS/` exists. If not, tell the user to run `/audit-init $ARGUMENTS` first.
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md`.
-- If `context/TARGET.md` is missing, follow `.claude/commands/audit-context.md` first.
+- Read the **Ecosystem** line at the top of `security-properties.md`. If `context/<eco>/TARGET.md` is missing, follow `.claude/commands/audit-ecosystem-activate.md` for it (or `.claude/commands/audit-context.md` if there's no `ecosystems/<eco>/`) first.
 - Read the current state of all five files: `security-properties.md`, `failure-modes.md`, `spec-statements.md`, `code-locations.md`, and `dropped.md`.
 
 ## Round order
@@ -52,6 +52,8 @@ Then proceed with the round-2 fixed-point check (step 5 above). If the blindspot
 If round 2 already hit the fixed-point cutoff (< 3 new items) before the blindspot pass, run the blindspot pass anyway. If meaningful additions emerge, that's a signal to run round 3 even if the round-2 enumerator output alone would have stopped the loop.
 
 If the blindspot-hunter found nothing list-shaped to propose, the pass is fast and the loop proceeds unchanged.
+
+After each enumerator returns, if its report lists anything under **Missing from targets**, append it to `audits/$ARGUMENTS/missing.md` (create it with a `# Missing from targets` header): one bullet per item, `- [<run log or agent>] <what> — <why it was needed>; <where it might live>`, skipping items already listed. Mention new entries in your user update; `/audit-ecosystem-update` reads this file.
 
 ## Finalize pass
 

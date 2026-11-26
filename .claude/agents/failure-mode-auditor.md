@@ -26,7 +26,7 @@ If the batch is too big or doesn't hang together — items that don't share enou
 Goal: get into your working context everything you need to hunt the batch's failure modes effectively.
 
 1. Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, `docs/SECURITY-ISSUE-TEMPLATE.md`.
-2. Read `audits/<slug>/security-properties.md` in full — especially the main property paragraph. **This paragraph is your scope boundary. You file issues only for bugs that plausibly violate it.** Also read `context/TARGET.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. If it describes several systems, the property paragraph's Scope says which this audit covers. If it is missing, survey `targets/` yourself.
+2. Read `audits/<slug>/security-properties.md` in full — especially the main property paragraph. **This paragraph is your scope boundary. You file issues only for bugs that plausibly violate it.** Also read `context/<eco>/TARGET.md`, where `<eco>` is the **Ecosystem** named at the top of `security-properties.md` — what the target system is, where its spec and design documents live, how its code is grouped, and how to build and test it. The code under review is in `targets/<eco>/`; other directories under `targets/` belong to other ecosystems, so stay out of them. If `TARGET.md` is missing, survey `targets/<eco>/` yourself.
 3. Read the batch from `failure-modes.md` — every item in it is on your checklist.
 4. Navigate `code-locations.md`: identify which files and sub-items could plausibly exhibit any of the failure modes in your batch. Load those entries. Use sub-item descriptions as your guide.
 5. Navigate `spec-statements.md`: load statements naming rules whose negation is one of your failure modes.
@@ -103,6 +103,8 @@ Write `audits/<slug>/runs/failure-modes/<batch-slug>.md`:
 - **To `code-locations.md`**: `<file or sub-item your hunting surfaced that wasn't in the list>`
 - **To `spec-statements.md`**: `<spec rule whose negation is a failure mode you hunted, but the rule itself isn't extracted>`
 - **To `security-properties.md`**: usually empty.
+
+**Missing from targets**: code, specs, or dependencies you needed but couldn't find under `targets/<eco>/` — what, why you needed it, and where it might live. The coordinator records these in `missing.md` for `/audit-ecosystem-update`.
 
 **Notes**: uncertainties, patterns worth revisiting.
 ```

@@ -23,6 +23,8 @@ After the first pass over `plausible/` completes, **check whether new issues wer
 
 Cap at 3 passes total. If the third pass still produces new related-bug filings, surface that to the user — it suggests the auditor under-explored the region and a focused re-dispatch on the original auditor type may be warranted.
 
+After each validator returns, if the issue's Validation Information lists anything under **Missing from targets**, append it to `audits/$ARGUMENTS/missing.md` (create it with a `# Missing from targets` header): one bullet per item, `- [<run log or agent>] <what> — <why it was needed>; <where it might live>`, skipping items already listed. Mention new entries in your user update; `/audit-ecosystem-update` reads this file.
+
 ## After finishing
 
 Summarize to the user:

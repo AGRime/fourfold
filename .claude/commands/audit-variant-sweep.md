@@ -9,7 +9,7 @@ A confirmed bug is a template (`docs/AUDIT-GUIDE.md` §2). The validator looks f
 ## Before starting
 
 - Read `docs/AUDIT-PROCESS.md`, `docs/AUDIT-GUIDE.md`, `docs/AVOIDING-FALSE-POSITIVES.md`, and `docs/SECURITY-ISSUE-TEMPLATE.md`.
-- Read `context/TARGET.md` and the main property paragraph at the top of `audits/<slug>/security-properties.md`.
+- Read `context/<eco>/TARGET.md` (`<eco>` is the **Ecosystem** named at the top of `security-properties.md`) and the main property paragraph at the top of `audits/<slug>/security-properties.md`.
 - Read the issue in full, including its Validation Information.
 
 ## Step 1: Define the sweep

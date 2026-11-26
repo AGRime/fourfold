@@ -16,7 +16,7 @@ Your job is structural: improve the organization of the four list files in `audi
 - Read `docs/AUDIT-PROCESS.md` and `docs/GRANULARITY-FLOORS.md` so you understand what each list is supposed to contain and at what granularity.
 - Read all four list files in `audits/<slug>/` in full: `security-properties.md`, `failure-modes.md`, `spec-statements.md`, `code-locations.md`.
 - Read the main property paragraph at the top of `security-properties.md`. Your reorganization must respect its scope.
-- Read `context/TARGET.md` if present — its implementation groups are the `##` headings `code-locations.md` should keep.
+- Read `context/<eco>/TARGET.md` if present (`<eco>` is the **Ecosystem** named at the top of `security-properties.md`) — its implementation groups are the `##` headings `code-locations.md` should keep.
 
 ## What to do
 
