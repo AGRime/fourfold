@@ -28,10 +28,10 @@ The priority is **completeness**. "Are all relevant files listed? Is every relev
 Do not treat any run as "just confirm what's there and move on." Two passes run on every invocation, each surfacing different content. Use your judgment for the balance: when the other lists are sparse, walking yields most new content; when they're rich, pull surfaces more.
 
 **Actively re-walk `targets/<eco>/` with the specific intent of finding gaps:**
-- Look at directories or repos prior runs covered partially — are there adjacent files (helpers, utilities, glue code, FFI shims, deserializers, test harnesses encoding intended invariants) that prior runs deemed irrelevant but actually bear on the property?
+- Look at directories or repos prior runs covered partially — are there adjacent files (helpers, utilities, glue code, FFI shims, deserializers) that prior runs deemed irrelevant but actually bear on the property?
 - Look at repos prior runs skipped entirely — was the skip judgment too aggressive? Worth a second look.
 - For each existing file entry, re-read the file and ask: "are there relevant functions/blocks/types I described thinly or missed that should be additional sub-items?" Particularly for large files where prior runs may have only extracted the most obvious sub-items.
-- Apply your knowledge of the system: what categories of code would an experienced auditor expect to see in the list that aren't there? Build-time code, FFI boundaries, parameter-loading code, test fixtures revealing invariants, recently-added code paths.
+- Apply your knowledge of the system: what categories of code would an experienced auditor expect to see in the list that aren't there? Build-time code, FFI boundaries, parameter-loading code, recently-added code paths.
 
 **And pull-iterate over the other lists for code they imply:**
 - Each entry in `spec-statements.md` is implemented somewhere — is the implementation in the list?
@@ -67,9 +67,11 @@ Do not skip around. Do not batch multiple files' sub-items in your head. Write o
 
 Walk each of the other three lists (`spec-statements.md`, `failure-modes.md`, `security-properties.md`) and check for hints that files or sub-items are missing. For each hint, find and add what's missing.
 
+**Test code.** Whether test, bench, fuzz, and example code is listed is decided by the property paragraph. If it doesn't say, leave them out, except test-only code that can reach a production build (mocks, test feature flags, `cfg` gates that aren't strictly test-only, fixtures or parameters production code loads), and report that the paragraph is silent.
+
 ### Step 4: Brief open ideation
 
-Step back and look at the current list. Ask: "Are there categories of code that a knowledgeable auditor would expect to be relevant but aren't in my list?" Common sources of this kind of gap: utility / helper files shared by multiple mechanisms, FFI boundary glue between C++ and Rust, deserializers / parsers for the relevant wire formats, test helpers that reveal intended invariants, build-time parameter generation, code paths in less-obvious repos (e.g. auxiliary shared libraries). If any come to mind, locate and add. If nothing obvious comes up, this phase is quick and that's fine.
+Step back and look at the current list. Ask: "Are there categories of code that a knowledgeable auditor would expect to be relevant but aren't in my list?" Common sources of this kind of gap: utility / helper files shared by multiple mechanisms, FFI boundary glue between C++ and Rust, deserializers / parsers for the relevant wire formats, build-time parameter generation, code paths in less-obvious repos (e.g. auxiliary shared libraries). If any come to mind, locate and add. If nothing obvious comes up, this phase is quick and that's fine.
 
 ## Output format
 

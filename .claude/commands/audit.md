@@ -15,7 +15,7 @@ Pick the ecosystem as in `/audit-init` Step 0, without asking: the one `$ARGUMEN
 `$ARGUMENTS` is a free-form description. Extract:
 
 1. **A slug.** Kebab-case, 2–4 words, derived from the property name.
-2. **The main property paragraph.** One paragraph stating what must hold, what's in scope, what's out of scope. Write it yourself from the user's description. Include explicit exclusions — the user's input is often under-scoped, so name at least 2–3 things that are adjacent-but-out-of-scope to prevent downstream drift.
+2. **The main property paragraph.** One paragraph stating what must hold, what's in scope, what's out of scope. Write it yourself from the user's description. Include explicit exclusions — the user's input is often under-scoped, so name at least 2–3 things that are adjacent-but-out-of-scope to prevent downstream drift. Since you can't ask, treat test, bench, fuzz, and example code as not audited, except test-only code that can reach a production build (mocks, test feature flags, `cfg` gates that aren't strictly test-only, fixtures or parameters production code loads), and say so under **Out of scope** (unless `$ARGUMENTS` asks for tests to be audited).
 3. **Seed examples.** 5 concrete pattern-level bug/attack examples derived from the user's description or inferred from the property class.
 
 State the slug, property paragraph, and seed examples briefly to the user as one-shot narration — no waiting for input, you proceed immediately after.

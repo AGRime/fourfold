@@ -47,6 +47,12 @@ Ask the user the following, **one question at a time**, waiting for each answer 
 
 4. **Ask about out-of-scope areas.** "Are there any areas that touch this property but should not be audited — e.g. because they're audited separately, assumed sound, or under a different team's remit?" This is more targeted than a generic "what's out of scope" question and produces more useful answers.
 
+   Then ask a second question: **"Should test, bench, fuzz, and example code be audited as items in their own right?"** Offer two answers:
+   - **No** (usual for a security audit). Auditors still read tests for context, and test-only code that can reach a production build (mocks, test feature flags, `cfg` gates that aren't strictly test-only, fixtures or parameters production code loads) stays in scope.
+   - **Yes.** For when the tests themselves matter, for example to check that every property is actually tested.
+
+   Don't assume an answer; ask it every time.
+
 5. **Proactively spot scope ambiguities and ask about them.** Based on what the user has said about scope and exclusions so far, identify any edges where the scope boundary is fuzzy and ask about them specifically. Example: if the user says "balance integrity covers value flows", ask whether that includes the block-reward schedule and funding-stream splits, or just transaction-level value. Don't ask meta blind-spot questions like "are there blind spots?" — instead, identify specific ambiguities yourself and ask concrete yes/no or clarification questions. Usually 1–3 such questions is enough.
 
 ## Step 2: Write the files
@@ -57,7 +63,7 @@ Create:
   - **Ecosystem**: `<eco>`, from Step 0. Agents use it to find `targets/<eco>/` and `context/<eco>/TARGET.md`.
   - **Property**: the abstract invariant statement from Step 1.2.
   - **Scope**: the "including but not limited to"-prefixed mechanism list from Step 1.2.
-  - **Out of scope**: what the user named in Step 1.4, plus any exclusions that emerged from Step 1.5 clarifications.
+  - **Out of scope**: what the user named in Step 1.4, plus any exclusions that emerged from Step 1.5 clarifications. Always include a line that states the answer to the test-code question, either way: "Test, bench, fuzz, and example code is not audited, except test-only code that can reach a production build (mocks, test feature flags, `cfg` gates that aren't strictly test-only, fixtures or parameters production code loads)." under **Out of scope**, or "Test, bench, fuzz, and example code is audited" as a **Scope** bullet.
 
   Follow with a `## Sub-properties` header and an empty list — leave the tree empty; the first `/audit-expand` round's properties-enumerator will populate it.
 - `audits/$ARGUMENTS/failure-modes.md` — a `# Failure Modes` header and a checkbox tree seeded from the approved/adjusted examples from Step 1.3. Each example becomes a top-level `- [ ]` checkbox item with a one-sentence description. Convert to pattern level if any example snuck in at instance level.
