@@ -37,6 +37,11 @@ services:
       # DEVC_FIREWALL=on in .env to bring the allowlist back.
       DEVC_FIREWALL: ${DEVC_FIREWALL-off}
       CLAUDE_CONFIG_DIR: /home/node/.claude
+      # Only matters when claude runs with --dangerously-skip-permissions: it
+      # removes the last prompt that mode keeps ("Dangerous rm operation not
+      # ruled out"), which otherwise blocks an unattended audit. In any other
+      # permission mode it does nothing. Set it empty in .env to turn it off.
+      CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS: ${CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS-1}
       NODE_OPTIONS: --max-old-space-size=4096
       # Single-dash defaults, so setting these empty in .env disables them
       # rather than falling back.
