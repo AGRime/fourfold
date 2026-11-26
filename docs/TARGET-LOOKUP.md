@@ -53,6 +53,8 @@ Write one entry per finding in `research.md`: link, one-line summary, bug class,
 
 If several fetches fail the same way, the devcontainer's firewall may be on (`DEVC_FIREWALL=on` in `.devcontainer/.env`). Stop and tell the user, rather than researching around it. List anything else you couldn't fetch under **Not fetched** with the reason.
 
+If anything fails because the disk is full or nearly full (a clone, a download, a build), stop and tell the user that it's a disk space problem, how much is free, and roughly how much is needed. Don't work around it or carry on without the failed step.
+
 ## L5: Build and test
 
 Auditors and validators test hypotheses by running code; find out whether that works. Follow each repo's documented build and respect pinned toolchains (`rust-toolchain.toml`, `.nvmrc`, `go.mod`). Build, and run the tests or at least compile them (`cargo test --no-run`). Time-box it: a few minutes for a library, longer only if the build is clearly progressing. Record the commands that worked, what failed and why, and test utilities that make a quick check easy: mock provers, test vectors, fuzz harnesses, property tests.

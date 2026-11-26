@@ -152,6 +152,10 @@ Every auditor run is scoped to a specific tree-node path. Every issue filed must
 
 This discipline cuts false positives: auditors cannot spray arbitrary bugs; every finding is anchored to a named property.
 
+## Out of disk space
+
+If a build, test, clone, or file write fails because the disk is full or nearly full, stop. A subagent reports it to its coordinator instead of finishing its batch; the coordinator stops dispatching and tells the user that the audit is running into disk space problems, how much is free, and what was in progress. Don't work around it by skipping the step that needed the space.
+
 ## Resumability
 
 Everything is a file in `audits/<slug>/`. `/audit-expand` appends to lists; the `organizer` reorganizes in place; `/audit-execute` ticks checkboxes as items complete. Re-running any command continues from the current state. If you version your audits (see `.gitignore`), `git log audits/<slug>/` is the audit trail.

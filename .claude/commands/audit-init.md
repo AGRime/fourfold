@@ -20,7 +20,8 @@ Each audit runs against one ecosystem: the code under review in `targets/<eco>/`
 - If `ecosystems/<eco>/` exists but `context/<eco>/TARGET.md` doesn't, follow `.claude/commands/audit-ecosystem-activate.md` for it.
 - If the user cloned `targets/<eco>/` by hand and there's no `context/<eco>/TARGET.md`, follow `.claude/commands/audit-context.md` for it.
 - If there's nothing to audit yet, ask what to audit: suggest `/audit-ecosystem-new` for something they'll audit more than once, or a repo URL to clone into `targets/<name>/` and prepare with `/audit-context`.
-- Show the user the **System** paragraph and anything under **Not fetched**, **Version drift**, and **Agent instructions in targets**, and ask whether it describes what they want audited. Apply their corrections to `context/<eco>/TARGET.md`.
+- If you activated or prepared the ecosystem just now, finish that completely, including its build step, and give the user its report before asking them anything.
+- Show the user the **System** paragraph, the build and test result, and anything under **Not fetched**, **Version drift**, and **Agent instructions in targets**, and ask whether it describes what they want audited. Apply their corrections to `context/<eco>/TARGET.md`.
 
 ## Step 1: Elicit the security property
 
