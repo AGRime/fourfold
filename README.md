@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
-    <img src="docs/logo-light.svg" alt="fourfold" width="340">
-  </picture>
+  <img src="docs/logo.svg" alt="fourfold" width="340">
 </p>
 
 <p align="center"><strong>Property-driven security audits with Claude Code.</strong></p>
