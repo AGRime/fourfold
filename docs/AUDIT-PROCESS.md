@@ -31,7 +31,7 @@ Every enumerator prompt asks agents to actually read the code and spec they're r
 
    When a single list looks thin, hand-edit `audits/<slug>/<list>.md` directly or re-run `/audit-expand` (cheap to re-run; the enumerators are append-only and won't overwrite). For meta-level recall failures (a class of bug not represented anywhere; a file in `targets/` not enumerated), use `/audit-find-blindspots`.
 
-3. **`/audit-execute <slug>`** — walks the lists by **dynamic coordinator priority**. At each step the main thread reads the current state of all four lists and picks the single highest-priority unchecked item across every tree, then dispatches the matching auditor for that list type. Ticks the checkbox and repeats until all items are checked (or the user interrupts). No stored priority state — priority is re-evaluated fresh each step based on current list contents.
+3. **`/audit-execute <slug>`** — walks the lists by **dynamic coordinator priority**. At each step the main thread reads the current state of all four lists and picks the highest-priority small batch of unchecked items across every tree, then dispatches the matching auditor for that list type. Ticks what the auditor confirms and repeats until all items are checked (or the user interrupts). No stored priority state — priority is re-evaluated fresh each step based on current list contents.
 
 4. **`/audit-validate <slug>`** — runs `issue-validator` on every file in `issues/plausible/`, moving each to `issues/confirmed/` or `issues/invalid/` with an updated Validation Information section.
 
@@ -90,11 +90,11 @@ This keeps list files small for every agent that consumes them, and keeps them s
 
 ## Tree lists and redundant auditing
 
-All four list files are **checkbox trees**. Every node — internal nodes and leaves alike — has its own checkbox and is its own audit plan item. The coordinator dispatches one auditor agent per node.
+All four list files are **checkbox trees**. Every node — internal nodes and leaves alike — has its own checkbox and is its own audit plan item. The coordinator dispatches auditors on very small batches: one to three closely related items, never more than four.
 
 An internal node and each of its children are audited separately. The internal-node run sees the whole subtree in context (catches composition bugs that span children); each child-node run is a focused deep dive. This redundancy is a feature: different contexts surface different bugs.
 
-**Exception**: for `spec-statements.md`, the default is to run `design-auditor` only on internal nodes (source documents, spec sections) and the root — not on individual statement leaves. A spec document or section is usually designed as a coherent unit, and design flaws usually live at that scale. The coordinator may choose to also dispatch leaf-level design audits for specific statements it judges particularly risky.
+The `##` headings in `spec-statements.md` and `code-locations.md` carry no checkbox and are not dispatched.
 
 ## Scope guards
 
@@ -117,7 +117,7 @@ Without this distinction, second and third rounds redo the same exploration as t
 
 ## Cross-list bubbling during expansion
 
-The four enumerators inform each other round by round. The usual round order is: spec-statements (extracts the normative content) → code-locations (finds implementations of each spec statement) → failure-modes (negates each check/statement and fires backdoor framing) → properties (ensures sub-properties cover every failure mode).
+The four enumerators inform each other round by round. The round order is: spec-statements (extracts the normative content) → properties (decomposes the main property, informed by the spec) → code-locations (finds the code, oriented by the sub-properties and spec statements) → failure-modes (negates the other three lists and fires backdoor framing). A failure mode with no matching sub-property gets one from the next round's properties pass.
 
 - **Top-down**: from `security-properties.md` → seeds `failure-modes.md`, `spec-statements.md`, `code-locations.md`. For each sub-property, what would break it? What spec section defines it? What code implements it?
 - **Bottom-up**: scanning spec and code seeds `failure-modes.md` (and occasionally `security-properties.md` directly). For every check, validation, constraint, or piece of security-relevant logic, ask "if this were missing, wrong, or circumventable, would it break the main security property?"
@@ -134,9 +134,11 @@ Organization-then-enumeration bootstraps recall: once items are grouped, the nex
 
 ## Dynamic priority during execution
 
-`/audit-execute` does not rely on a stored priority order. At each step, the main thread reads the current state of all four lists and makes a fresh priority judgment: which single unchecked item, anywhere across any tree, is highest-priority now? Priority = estimated severity × likelihood of presence × 1/token cost. Then the matching auditor runs on that item, the checkbox ticks, and the loop repeats.
+`/audit-execute` does not rely on a stored priority order. At each step, the main thread reads the current state of all four lists and makes a fresh priority judgment: which small batch of unchecked items, anywhere across any tree, is highest-priority now? Priority = estimated severity × likelihood of presence. Then the matching auditor runs on that batch, the coordinator ticks the items the auditor confirms by label, and the loop repeats.
 
-This lets sub-items of low-priority parents be audited early when they are individually high-priority, and lets the coordinator re-prioritize based on what recent audit runs have surfaced.
+The coordinator mixes the four lists: it never finishes one list before starting the next. Each list is a different lens on the same code, and a finding through one lens changes what's worth looking at through the others. A sub-property argument that won't close points at code worth a careful read; a failure-mode hunt that turns something up points at a sub-property worth re-arguing.
+
+This also lets sub-items of low-priority parents be audited early when they are individually high-priority, and lets the coordinator re-prioritize based on what recent audit runs have surfaced.
 
 ## Human steering
 

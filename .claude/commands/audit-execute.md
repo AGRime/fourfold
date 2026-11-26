@@ -24,14 +24,14 @@ You are the **coordinator**. Your job is narrow:
 
 ## What a batch looks like
 
-A **batch** is a set of related unchecked items from one list that can be audited together efficiently. Default batch units per list:
+A **batch** is a very small set of closely related unchecked items from one list: **one to three items, never more than four.** Each item needs the auditor's full attention; an auditor handed a long list scans it. A single-item batch is normal. Per list:
 
-- **`security-properties.md`**: one top-level sub-property and its children. Dispatch `sub-property-auditor`. **If the subtree has more than ~10 leaves, split across multiple dispatches** — give each dispatch a disjoint subset of leaves. Don't modify the tree structure; just specify in each dispatch's prompt which leaves that run is responsible for. The `sub-property-auditor`'s positive-argument work is expensive per item and the per-batch run log gets unwieldy above ~10 items.
-- **`failure-modes.md`**: a small batch of leaves (typically 5–8 individual leaves, occasionally up to ~10 when the leaves are tight variations of one another). **Do not bundle a full thematic section if the section has many parent items each with their own children — that's 30+ leaves and the auditor cannot give each individual scrutiny.** Pick a coherent slice. Dispatch `failure-mode-auditor`.
-- **`code-locations.md`**: a **thematic cluster of sub-items** that share context — a set of sub-items implementing one logical rule, one primitive, or one coherent piece of protocol behavior. The cluster will often span multiple files and multiple implementation groups (when the target has several implementations, one rule typically appears in each of them plus shared crates); that's expected and is what lets the auditor do cross-implementation comparison. **Do not batch at file level** — a large file may contain dozens of unrelated sub-items covering different concerns, and lumping them into one dispatch defeats the point of batching. Determine clusters by reading sub-item descriptions and grouping by shared rule / primitive / behavior. Dispatch `code-auditor`.
-- **`spec-statements.md`**: 5–10 statement leaves sharing design context — typically within one spec document or section. **Do not bundle multiple documents**, even when each is small; the design-auditor's soundness reasoning is per-primitive, and a five-unrelated-proposals aggregate produces scan-quality output. For sections with many leaves, split across multiple dispatches. Dispatch `design-auditor`.
+- **`security-properties.md`**: one sub-property, or up to three sibling leaves that rest on the same mechanism. The positive argument is expensive per item. Dispatch `sub-property-auditor`.
+- **`failure-modes.md`**: one failure mode, or up to three that are tight variations of one another. Never a thematic section. Dispatch `failure-mode-auditor`.
+- **`code-locations.md`**: **one to three sub-items** (four at most) that share context — a set of sub-items implementing one logical rule, one primitive, or one coherent piece of protocol behavior. The cluster will often span multiple files and multiple implementation groups (when the target has several implementations, one rule typically appears in each of them plus shared crates); that's expected and is what lets the auditor do cross-implementation comparison. **Do not batch at file level** — a large file may contain dozens of unrelated sub-items covering different concerns, and lumping them into one dispatch defeats the point of batching. Determine clusters by reading sub-item descriptions and grouping by shared rule / primitive / behavior. Dispatch `code-auditor`.
+- **`spec-statements.md`**: one to three statement leaves from the same passage of one document, close enough that judging one means reading the others. Never statements from different documents. Dispatch `design-auditor`.
 
-**Leaf-level dispatch is exceptional.** Use it only when a single item is particularly risky, thorny, or high-stakes and you want a separately-focused review on it.
+**A parent and its children are always audited separately.** Every node with a checkbox, internal nodes and leaves alike, is its own audit item. An internal node gets a dispatch of its own, labeled alone: the auditor reads the whole subtree and judges the parent's claim and how its children compose, and only the parent is ticked. Each child is audited in its own small batch. Never put a parent and any of its children in one dispatch. The redundancy is deliberate: the two contexts surface different bugs.
 
 **Section headings are not guarantees.** A `## Third-party crates` heading may bundle items spanning unrelated primitives; a parent file may contain dozens of unrelated functions. Use your judgement about whether the items in a batch let the auditor do good work together — if loading context for one item won't help with another, split. Auditors are explicitly invited to push back if a batch doesn't fit; respect that signal.
 
@@ -69,14 +69,14 @@ Repeat until no unchecked items remain, or the user interrupts:
 2. **Pick the next batch.** Priority ≈ expected severity × likelihood × 1 / batch cost.
    - Severity heuristics: items touching the main property's most severe failure class (e.g. inflation for balance-integrity). Items at abstract-design level (root of `spec-statements.md`, high-level sub-properties) have wide blast radius.
    - Likelihood heuristics: complex code, recently-changed code, code that multiple failure modes implicate, patterns with strong priors from similar projects.
-   - Cost heuristics: prefer medium-sized focused batches. Very large single files or many parallel files cost more; single leaves cost less but accumulate across many dispatches.
+   - Cost heuristics: cost never justifies a bigger batch. Among batches of one to three items, prefer the one whose items share the most code or spec, so one careful read serves all of them.
 
    **Mix agent types in priority order; do not work one list to completion before starting the next; give each list equal weight when prioritizing.** Each list (security-properties / failure-modes / code-locations / spec-statements) is a different lens on the same code, and findings in one often inform priority in another — a sub-property argument that fails to close points to a code-location worth code-auditing; a failure-mode hunt that surfaces something in an unaudited file points to a sub-property worth re-arguing. If you batch all sub-property work first then all failure-mode work, those cross-lens benefits are lost. Pick the highest-priority _individual_ batch across all four lists at each step, regardless of list type. Over the course of a run, expect roughly proportional dispatch counts across the four auditor types unless one list is much smaller than the others.
 
 3. **Dispatch the matching auditor** via the Agent tool. The dispatch prompt includes:
    - The audit slug.
    - The primary focus path(s).
-   - The list of items in the batch — each item labeled with a short unique **readback label** (`A`, `B`, `C`, … — use `AA`, `AB`, … only if you truly have more than 26 items, which should be rare). Each labeled item is `<label>: <path-or-slug> — <short description from the list file>`. For example:
+   - The list of items in the batch — each item labeled with a short unique **readback label** (`A`, `B`, `C`, … — a batch has at most four). Each labeled item is `<label>: <path-or-slug> — <short description from the list file>`. For example:
      ```
      A: failure-modes.md#missing-cofactor-check — "Missing cofactor check on group-element inputs"
      B: failure-modes.md#missing-subgroup-check — "Missing subgroup-membership check"
@@ -84,16 +84,9 @@ Repeat until no unchecked items remain, or the user interrupts:
      ```
    - **One specific sentence on why this batch and why now.** What severity class do these items touch? What's at stake if this batch surfaces a bug? What's the auditor's strongest prior worth checking? Vague ("these items are important") signals the batch wasn't thought through; specific ("balance integrity hinges on the binding-signature verification path being uniformly enforced across zcashd and zebra; this batch reads both side-by-side") justifies the dispatch.
 
-   **Critical: every item that gets ticked must be individually labeled.** No umbrella ticks. Each label corresponds to exactly one item in the list (one leaf, or one internal node if you want to tick the internal node — but if you tick the internal node, you do NOT tick its children, and vice versa). The auditor echoes each label in its readback. You tick exactly the items it confirmed by label.
+   **Critical: every item that gets ticked must be individually labeled.** No umbrella ticks. Each label corresponds to exactly one item in the list (one leaf, or one internal node on its own). The auditor echoes each label in its readback. You tick exactly the items it confirmed by label.
 
-   **Parent-only umbrella labels are forbidden.** Do not assign a single label "A: Pedersen-commitment binding broken" to a parent that has 6 children in the list file and then tick all 7 (parent + 6 children) when the auditor responds. Either:
-   - Label all 7 individually (A, B, C, D, E, F, G — one per parent and one per child) and have the auditor echo all 7, or
-   - Label only the leaves you actually want verified (B, C, D, E, F, G — one per child) and leave the parent untouched, or
-   - Label only the parent (A — for an umbrella-level argument) and only tick the parent, leaving children unticked.
-
-   Mixing levels is fine; mixing implicit coverage isn't. The auditor's argument may legitimately touch unlabeled items in passing — that's welcome content but doesn't license a tick. If you want children verified, give them labels of their own (in this dispatch or a future one).
-
-   If a parent has many children (5+) and you want each child verified individually, that's typically too many for one dispatch — split into multiple dispatches each with its own leaf labels.
+   **No umbrella ticks.** A label on a parent covers the parent only. The auditor's argument may touch unlabeled items in passing; that's welcome, but it doesn't license a tick. Children get labels of their own, in their own dispatches.
 
    Instruct the auditor to use these labels in its run log's "Items audited / deferred / skipped" sections, echoing the description parenthetically. The auditor's authoritative report must look like:
 

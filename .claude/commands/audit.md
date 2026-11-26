@@ -45,27 +45,11 @@ Report item counts and any flagged blind spots. Continue without waiting.
 
 ## Step 4: Execute
 
-Become the coordinator and walk all four lists by dynamic priority (same loop as `/audit-execute`):
-
-Repeat until no unchecked nodes remain:
-
-1. Re-read the four list files.
-2. Pick the single highest-priority unchecked node across all four trees. Priority = severity × likelihood × 1/cost.
-3. Dispatch the matching auditor:
-   - `security-properties.md` → `sub-property-auditor`
-   - `failure-modes.md` → `failure-mode-auditor`
-   - `code-locations.md` → `code-auditor`
-   - `spec-statements.md` → `design-auditor` (internal nodes and root by default; leaves only for high-risk statements)
-4. Tick the checkbox.
-5. One-sentence user update, then loop.
-
-You may dispatch several in parallel for genuinely-independent nodes. Default sequential.
-
-If an auditor reports unanchored findings, note them for Step 6 but don't stop execution.
+Follow `.claude/commands/audit-execute.md` for `<slug>`, all of it: the batch sizes, the readback labels, mixing batches from all four lists by priority, and recording what auditors report as missing. Don't stop to ask the user; note unanchored findings for Step 6.
 
 ## Step 5: Validate
 
-For each file in `audits/<slug>/issues/plausible/`, dispatch `issue-validator` with the issue file path. Run sequentially (validators sometimes spot duplicates across issues).
+Follow `.claude/commands/audit-validate.md` for `<slug>`.
 
 ## Step 6: Summary
 

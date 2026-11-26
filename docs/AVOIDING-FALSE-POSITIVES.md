@@ -17,6 +17,8 @@ This guide helps auditing and issue-valdating agents identify common false posit
 
 Always ask: **"Can a **real** attacker actually exploit this in production to affect **real** users?"**
 
+**Rate libraries and unreleased code as if deployed as intended.** When the target is a library, a proof system, a protocol component, or software that hasn't shipped yet, "production" means the deployment it is built for, and "real users" means the people who will rely on it there. A soundness bug in a proof-system library is Critical if the systems meant to use it would accept forged proofs, even though nobody uses it today. Never lower a severity because the target is pre-release, unaudited, or has no users yet.
+
 ## Common False Positive Patterns
 
 ### 1. **Valid Assumptions Flagged as Vulnerabilities**
@@ -395,7 +397,7 @@ For each potential issue, ask in order:
 3. **Is this production code?** (Test/debug → Not a vulnerability)
 4. **Is this realistic to exploit?** (Requires massive resources → Downgrade)
 5. **Is this by design?** (Yes → Not a vulnerability)
-6. **How does this impact real users?** (Won't affect any real world users → Low severity max)
+6. **How does this impact real users?** (Won't affect any real world users, even once the target is deployed as intended → Low severity max)
 
 ## Severity Quick Reference
 
