@@ -1,6 +1,11 @@
-# fourfold
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="fourfold" width="340">
+  </picture>
+</p>
 
-**Property-driven security audits with Claude Code.**
+<p align="center"><strong>Property-driven security audits with Claude Code.</strong></p>
 
 fourfold is a set of Claude Code commands and agents for auditing a codebase against one security property you name, such as "no ZEC is created outside the intended issuance" or "the verifier never accepts a proof of a false statement".
 
