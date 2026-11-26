@@ -1,0 +1,44 @@
+{
+  "name": "${localWorkspaceFolderBasename}",
+
+  // Compose mode, so volume names can come from the gitignored .env that
+  // initializeCommand writes. See the header of docker-compose.yml.
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "node",
+  "shutdownAction": "stopCompose",
+
+  // Runs on the host before anything is created: mints this project's instance
+  // id on first launch and reuses it forever after.
+  "initializeCommand": "bash \"${localWorkspaceFolder}/.devcontainer/init-instance-id.sh\"",
+
+  "postCreateCommand": "/usr/local/bin/devc-post-create.sh",
+  "postStartCommand": "/usr/local/bin/devc-post-start.sh",
+  "waitFor": "postStartCommand",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "vadimcn.vscode-lldb",
+        "ms-vscode.cpptools",
+        "ms-python.python",
+        "Shopify.ruby-lsp",
+        "timonwong.shellcheck",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "/bin/bash",
+            "icon": "terminal-bash"
+          }
+        }
+      }
+    }
+  }
+}

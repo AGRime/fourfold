@@ -1,0 +1,15 @@
+# Code under audit: a directory or symlink you create.
+/targets
+
+# Audit results stay local by default, so they are never pushed by accident.
+# In a private fork where you want to version your audits, delete these two lines.
+/audits/*
+!/audits/README.md
+
+# Target description and research from /audit-context. Per checkout, and it may
+# describe private code, so it stays local by default like audits/.
+/context/*
+!/context/README.md
+
+# Per-user Claude Code settings.
+.claude/settings.local.json

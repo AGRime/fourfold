@@ -1,0 +1,113 @@
+# Hosts the sandbox is allowed to reach. One per line; '#' starts a comment.
+#
+# This file is baked into the image at /usr/local/share/devc/allowed-domains.txt
+# and is read-only at runtime *on purpose*: if the agent could edit the list it
+# could reach anywhere, and the firewall would stop being a boundary. To change
+# it, edit this file and rebuild the container.
+#
+# GitHub's published IP ranges are added automatically from api.github.com/meta.
+
+# --- Claude ----------------------------------------------------------------
+api.anthropic.com
+claude.ai
+console.anthropic.com
+# Where the native installer and Claude Code's own updater fetch releases from.
+# Without this the CLI is frozen at whatever version the image was built with.
+downloads.claude.ai
+statsig.com
+sentry.io
+
+# --- OpenAI / Codex --------------------------------------------------------
+# Codex ships as a standalone build that updates itself with `codex update`;
+# it resolves the version through GitHub (covered by the meta ranges) and
+# pulls the release from here.
+releases.openai.com
+api.openai.com
+# Sign-in. auth. handles the OAuth flow; chatgpt.com is the backend a ChatGPT
+# plan authenticates against, as opposed to an API key.
+auth.openai.com
+chatgpt.com
+
+# --- Node ------------------------------------------------------------------
+registry.npmjs.org
+registry.yarnpkg.com
+nodejs.org
+
+# --- Rust ------------------------------------------------------------------
+crates.io
+index.crates.io
+static.crates.io
+static.rust-lang.org
+sh.rustup.rs
+
+# --- Python ----------------------------------------------------------------
+pypi.org
+files.pythonhosted.org
+astral.sh
+
+# --- Ruby ------------------------------------------------------------------
+rubygems.org
+index.rubygems.org
+
+# --- Lean ------------------------------------------------------------------
+# Lean is not in the image (the toolchain alone is 2.9G). These let you install
+# it on demand -- see the README -- and let `lake` fetch dependencies.
+elan.lean-lang.org
+# Two hosts, one letter apart, and both are required: release. serves the elan
+# binary itself, releases. serves the Lean toolchains.
+release.lean-lang.org
+releases.lean-lang.org
+reservoir.lean-lang.org
+lean-lang.org
+# Mathlib's prebuilt-oleans cache, without which `lake exe cache get` fails and
+# a Mathlib build takes hours.
+lakecache.blob.core.windows.net
+
+# --- arXiv -----------------------------------------------------------------
+# Every route a paper can come down: /abs, /pdf, /html, and /e-print (which
+# redirects to /src for the LaTeX source tarball) are all on arxiv.org itself.
+arxiv.org
+www.arxiv.org
+# The API host, which is what the `arxiv` Python package and most tooling hit
+# rather than the main site. Also serves /pdf, so scripted downloads work here.
+export.arxiv.org
+# OAI-PMH advertises itself at export.arxiv.org/oai2 but 301s to its own host,
+# so harvesting fails with only the entry above.
+oaipmh.arxiv.org
+# CSS and JS for the rendered HTML papers under /html.
+static.arxiv.org
+# Not here: the bulk corpus, which arXiv ships as a requester-pays S3 bucket
+# and a GCS dataset. Reaching those means allowlisting s3.amazonaws.com or
+# storage.googleapis.com wholesale -- every bucket on either, not just arXiv's
+# -- which is a far bigger hole than the rest of this file puts together. Add
+# it deliberately if you need it, not by default.
+
+# --- Audit research ---------------------------------------------------------
+# What fourfold's /audit-context fetches beyond GitHub and the registries
+# above: papers, RFCs, NIST standards, and vulnerability databases. OSV covers
+# RustSec, GitHub advisories, PyPI and Go in one API.
+eprint.iacr.org
+www.rfc-editor.org
+rfc-editor.org
+datatracker.ietf.org
+csrc.nist.gov
+nvlpubs.nist.gov
+api.osv.dev
+osv.dev
+nvd.nist.gov
+services.nvd.nist.gov
+
+# --- Debian packages -------------------------------------------------------
+deb.debian.org
+security.debian.org
+
+# --- GitHub bits not covered by the meta ranges ----------------------------
+raw.githubusercontent.com
+objects.githubusercontent.com
+codeload.github.com
+
+# --- VS Code ---------------------------------------------------------------
+marketplace.visualstudio.com
+update.code.visualstudio.com
+vscode.blob.core.windows.net
+vscode.download.prss.microsoft.com
