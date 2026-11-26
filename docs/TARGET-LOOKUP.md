@@ -43,7 +43,7 @@ Bugs in dependencies break the security property just as surely as bugs in the t
 
 Skip this, and say so, if the target looks private (no public repo, or nothing public under its name) unless the user agrees: searching sends the target's name to outside services.
 
-Use WebSearch, WebFetch, and `gh`:
+Use WebSearch, WebFetch, and `gh`. `gh` is often not logged in, on purpose; check with `gh auth status` once, and if it isn't, use the public API (`https://api.github.com/...`) and plain `git ls-remote` instead, minding the unauthenticated rate limit:
 
 - **Past audits**: search "<project> security audit" and "<project> audit report"; look for an `audits/` directory in the repos and for reports on the dependencies. Save public reports in `context/<eco>/docs/`.
 - **Known vulnerabilities**: `gh api repos/<owner>/<repo>/security-advisories`, OSV (`https://api.osv.dev/v1/query` with each pinned dependency and version), RustSec, CVE/NVD, `SECURITY.md`, changelogs, and issues labelled security or soundness.
@@ -51,7 +51,7 @@ Use WebSearch, WebFetch, and `gh`:
 
 Write one entry per finding in `research.md`: link, one-line summary, bug class, and whether and in which version it was fixed. Put the date of the search at the top and list the searches that found nothing. **Never invent a finding**: a hallucinated CVE or audit result misleads every agent downstream.
 
-If a fetch fails because the container's firewall blocks the host, list it under **Not fetched** with the reason. The user can add the host to `.devcontainer/allowed-domains.txt` and rebuild, or set `DEVC_FIREWALL=off` in `.devcontainer/.env`.
+If several fetches fail the same way, the devcontainer's firewall may be on (`DEVC_FIREWALL=on` in `.devcontainer/.env`). Stop and tell the user, rather than researching around it. List anything else you couldn't fetch under **Not fetched** with the reason.
 
 ## L5: Build and test
 

@@ -32,7 +32,10 @@ services:
     environment:
       # `devc --internet` sets this to off in .env. Read by post-start.sh,
       # which decides whether to raise the firewall, and by the shell banner.
-      DEVC_FIREWALL: ${DEVC_FIREWALL-on}
+      # fourfold ships with the firewall off: audits fetch specs, papers, audit
+      # reports and advisories from hosts nobody can list ahead of time. Set
+      # DEVC_FIREWALL=on in .env to bring the allowlist back.
+      DEVC_FIREWALL: ${DEVC_FIREWALL-off}
       CLAUDE_CONFIG_DIR: /home/node/.claude
       NODE_OPTIONS: --max-old-space-size=4096
       # Single-dash defaults, so setting these empty in .env disables them

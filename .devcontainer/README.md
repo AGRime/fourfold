@@ -4,6 +4,9 @@ A polyglot development container with a default-deny egress firewall, intended
 for running coding agents with permission prompts turned off. Open the project
 in VS Code and choose **Dev Containers: Reopen in Container**.
 
+> [!NOTE]
+> In fourfold this template ships with the egress firewall **off** by default (`DEVC_FIREWALL` defaults to `off` in `docker-compose.yml`); set `DEVC_FIREWALL=on` in `.env` to turn it on. The firewall sections below describe it when on.
+
 > [!WARNING]
 > This container is not a security boundary. An agent inside it can edit the
 > container's own definition — this `.devcontainer` directory sits in the
