@@ -2,7 +2,7 @@
 
 **Property-driven security audits with Claude Code.**
 
-fourfold is a set of Claude Code agents and commands that audit a codebase against one security property you name, such as "the verifier never accepts a proof of a false statement". It breaks the property into four checklists (sub-properties, failure modes, spec statements, and code locations), dispatches an auditor on each small batch of related items, and has a validator take an adversarial second look at everything they file. It works best on code with a specification or design documents that say what the code must do.
+fourfold is a set of Claude Code commands and agents for auditing a codebase against one security property you name, such as "no ZEC is created outside the intended issuance" or "the verifier never accepts a proof of a false statement".
 
 *fourfold is an independent project and is not affiliated with, sponsored by, or endorsed by Anthropic, PBC. "Claude" and "Claude Code" are trademarks of Anthropic, PBC.*
 
@@ -15,42 +15,86 @@ Development of fourfold was funded by [Shielded Labs](https://shieldedlabs.net).
 - **Web research.** The ecosystem commands and `/audit-context` search the web for past audits and known bugs, which sends the target's name to search providers and to the sites it visits. It skips this for targets that look private unless you agree.
 - **The devcontainer is not a security boundary.** It is meant to prevent accidental effects on your host, like a stray `rm -rf`. It cannot hold an agent that is trying to get out: the container's own definition lives in `.devcontainer/`, inside the workspace the agent can write to, so the agent can rewrite it, and the changes take effect the next time the container is rebuilt. Review any changes to `.devcontainer/` before rebuilding.
 
-## Getting Started
+## How it works
 
-```
-git clone https://github.com/defuse/fourfold.git
-cd fourfold
-claude
-> /model                         # Opus for the best results
-> /effort                        # xhigh is recommended
-> /audit-ecosystem-activate zcash
-> /audit-init balance-integrity
-> /audit-expand balance-integrity
-> /audit-execute balance-integrity
-> /audit-validate balance-integrity
-```
+You write a precise statement of the security property. fourfold then builds four checklists, each a different way into the same code:
 
-An **ecosystem** is a checked-in recipe for everything needed to audit a system, in `ecosystems/<name>/`: a clone script that fetches the code and specs under review into `targets/<name>/`, a description, and research on past audits and known bugs. `zcash` is built in.
+- **Sub-properties**: smaller claims that together imply the property.
+- **Failure modes**: every way each claim could fail, worked out from the system itself: its specs, its code, and how an attacker would approach it.
+- **Spec statements**: rules quoted from the specs and design documents.
+- **Code locations**: every function, block, and type that bears on the property.
 
-- **`/audit-ecosystem-activate <name>`** runs the clone script, refreshes the research, checks that the code builds, and writes `context/<name>/TARGET.md`, which every agent reads. Re-run it to pull the latest code.
-- **`/audit-ecosystem-new <name> <url or description>`** creates an ecosystem for a new system. It asks what the ecosystem should cover, then finds every repo, spec, and security-critical dependency in scope. **`/audit-ecosystem-update <name>`** brings one up to date, including anything audits flagged as missing. Review either with `git diff` and commit it to share it.
-- **No ecosystem needed:** clone something into `targets/<name>/<repo>/` yourself and run `/audit-init`. It runs `/audit-context`, which fetches whatever specs and dependencies you didn't clone, researches the target, and writes its `TARGET.md`.
-- **`/audit-init`** picks the ecosystem and helps you write the security property. This is the most important step: everything downstream is scoped by it.
-- **`/audit-expand`** fills in the four checklists, **`/audit-execute`** dispatches the auditors, and **`/audit-validate`** confirms or rejects what they filed. Confirmed findings end up in `audits/<slug>/issues/confirmed/`.
+Each checklist has its own kind of auditor. A coordinator hands out small batches of related items, one auditor per batch, and ticks off only what the auditor reports having covered. Auditors file what they find as plausible issues. A validator then tries to disprove each one, make it worse, and find related bugs. The idea underneath: a model finds a bug when the code and the property it violates are in its context at the same time, and the four checklists are how fourfold arranges that.
 
-Between stages, review `context/<name>/TARGET.md` and the lists in `audits/<slug>/`, and edit them freely: that is the main way to steer the audit. You can also talk to Claude while it works. Every stage is resumable; after an interruption, run the same command again.
+## Directories
 
-Run as many audits as you like on one ecosystem: each gets its own directory under `audits/`. When auditors need something the ecosystem doesn't fetch, they note it in `audits/<slug>/missing.md`, and `/audit-ecosystem-update` picks it up.
+| Directory | Checked in | Contents |
+|---|---|---|
+| `ecosystems/<name>/` | yes | The recipe for auditing one system, shared with other auditors: `clone.sh` fetches everything under review, `ECOSYSTEM.md` describes it, `research.md` records past audits and known bugs. `zcash` is built in. |
+| `targets/<name>/` | no | What's under review: the code, its specs, and its security-critical dependencies. Filled by `clone.sh`, or by you. |
+| `context/<name>/` | no | Supplementary material that isn't audited: `TARGET.md` (what's actually checked out; every agent reads it) and past audit reports. |
+| `audits/<slug>/` | no | One audit: its four checklists, the issues found (`issues/plausible/`, `confirmed/`, `invalid/`), proof-of-concept code, and every auditor's run log. Many audits can share one ecosystem. |
+| `.claude/` | yes | The commands and agent prompts. Edit them to change how fourfold behaves. |
+| `docs/` | yes | Process documents the agents read. |
+| `scripts/` | yes | Helpers for `clone.sh`. |
+| `.devcontainer/` | yes | The sandbox (see below). |
 
-To run init, expand, execute, and validate unattended, name the ecosystem and the property in one line:
+## Running an audit
 
-```
-> /audit zcash balance integrity: no ZEC is created outside the intended issuance
-```
+Clone fourfold once and run all your audits in that clone. Start Claude Code there; Opus at `xhigh` effort is recommended (`/model`, `/effort`).
 
-`docs/USAGE.md` covers the other commands (blind-spot hunting, extracting findings from run logs, variant sweeps after a confirmed bug), the directory layout, and tips. `docs/AUDIT-PROCESS.md` describes how the pipeline works.
+### 1. Get an ecosystem ready
 
-Only `ecosystems/` is meant to be shared. `targets/`, `context/`, and `audits/` are ignored by git, so findings and descriptions of private code are never pushed by accident.
+- **`/audit-ecosystem-activate zcash`** uses a built-in or saved ecosystem. It clones or updates everything into `targets/zcash/`, refreshes the research, checks that the code builds, and writes `context/zcash/TARGET.md`. Re-run it to pull the latest code.
+- **`/audit-ecosystem-new ragu https://github.com/tachyon-zcash/ragu`** defines a new one. It asks what the ecosystem should cover (everything security-relevant, or something narrower), finds every repo, spec, and security-critical dependency in scope, and writes `ecosystems/ragu/`. Review it with `git diff`, commit it, then activate it.
+- **`/audit-ecosystem-update zcash`** brings an ecosystem up to date: new or moved repos, new specs, changed dependencies, new research, and anything audits flagged as missing.
+- **Or skip ecosystems**: clone something into `targets/<name>/<repo>/` and go to step 2. `/audit-init` runs `/audit-context`, which fills in the missing specs and dependencies and writes `TARGET.md`.
+
+Then read `context/<name>/TARGET.md`, especially **Not fetched** and **Agent instructions in targets**.
+
+### 2. Write the property: `/audit-init <slug>`
+
+Picks the ecosystem and works with you on the property: what must hold, what's in scope, and what isn't. This step matters most. Everything downstream is scoped by it, and a vague property produces a vague audit.
+
+### 3. Build the checklists: `/audit-expand <slug>`
+
+Fills in the four checklists over up to three rounds, with a pass partway through that asks what the lists are missing. Read the lists afterwards and edit them freely; editing them is the main way to steer the audit.
+
+### 4. Audit: `/audit-execute <slug>`
+
+Works through every unchecked item, one auditor per batch, until everything is ticked. On a big target this takes hours. You can interrupt and resume it, and talk to Claude while it works. Issues land in `audits/<slug>/issues/plausible/`.
+
+### 5. Recover what auditors noticed: `/audit-extract-from-logs <slug>`
+
+Auditors often note fragile code in their run logs without filing it. This files those notes as Info-severity issues, so the validator looks at them too.
+
+### 6. Validate: `/audit-validate <slug>`
+
+Gives each plausible issue an adversarial second look and moves it to `confirmed/` or `invalid/`, raising its severity if it turns out worse than claimed.
+
+### 7. Go around again
+
+- **`/audit-find-blindspots <slug>`** asks what the audit systematically missed. Apply its proposals, then run `/audit-execute` again on the new items.
+- **`/audit-variant-sweep <slug> <issue>`**, after a confirmed bug, finds every other instance of its cause.
+
+Start the next audit, of the same ecosystem or another, with `/audit-init <another-slug>`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/audit-ecosystem-new <name> <urls or description>` | Define a new ecosystem |
+| `/audit-ecosystem-update <name>` | Bring an ecosystem up to date |
+| `/audit-ecosystem-activate <name>` | Fetch an ecosystem into `targets/` and prepare it for audits |
+| `/audit-context <name or url>` | Prepare something you cloned by hand, without an ecosystem |
+| `/audit-init <slug>` | Start an audit: pick the ecosystem, write the property |
+| `/audit-expand <slug>` | Build the four checklists |
+| `/audit-execute <slug>` | Run the auditors |
+| `/audit-extract-from-logs <slug>` | File what auditors noted but didn't file |
+| `/audit-validate <slug>` | Confirm or reject plausible issues |
+| `/audit-find-blindspots <slug>` | Ask what the audit isn't seeing |
+| `/audit-variant-sweep <slug> <issue>` | Find every instance of a confirmed bug's cause |
+| `/audit <ecosystem> <property>` | Steps 2, 3, 4, and 6 unattended, for a quick first pass |
 
 ## Running in a Container
 
