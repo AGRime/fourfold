@@ -55,8 +55,8 @@ An ecosystem has to be **defined** once (written to `ecosystems/<name>/`), then 
 
 **If it's new**, define it, then activate it:
 
-1. **`/audit-ecosystem-new ragu https://github.com/tachyon-zcash/ragu`** asks what the ecosystem should cover (everything security-relevant, or something narrower), finds every repo, spec, and security-critical dependency in scope, and writes `ecosystems/ragu/`. Review it with `git diff` and commit it.
-2. **`/audit-ecosystem-activate ragu`**
+1. **`/audit-ecosystem-new openssl https://github.com/openssl/openssl`** asks what the ecosystem should cover (everything security-relevant, or something narrower), finds every repo, spec, and security-critical dependency in scope, and writes `ecosystems/openssl/`. Review it with `git diff` and commit it.
+2. **`/audit-ecosystem-activate openssl`**
 
 **Later**, `/audit-ecosystem-update <name>` brings a definition up to date: new or moved repos, new specs, changed dependencies, new research, and anything audits flagged as missing.
 
