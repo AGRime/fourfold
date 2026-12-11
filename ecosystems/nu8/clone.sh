@@ -323,7 +323,7 @@ rust_deps keystone3-firmware/bonsai-regtest-signer \
     zakura-primitives zakura-protocol zakura-reddsa zakura-redjubjub zakura-sapling-crypto \
     zakura-sinsemilla zakura-transparent zakura-zcash-script zcash_spec zeroize zip32 zpq-blake2-160
 
-# --- Added 2026-12-11 for the chain-split audit (items from audits/nu8-chainsplits/missing.md) ---
+# --- Further repos and documents ---
 repo zcashd-compat-zebra-v1.3.0  https://github.com/ZcashFoundation/zcashd.git zebra-compat-v1.3.0   # the zcashd-compat release Zebra's manifest pins and launches (pre-NU8; not the same tree as valargroup v1.3.0)
 repo zips-valargroup             https://github.com/valargroup/zips.git                              # Valar's fork of the ZIPs, which the Zakura stack was specified against. PR heads are not fetched by `repo`: run  git -C targets/nu8/zips-valargroup fetch origin '+refs/pull/*/head:refs/remotes/pr/*'
 doc  zip-0239.pr1553-nu8-fixes.rst    $RAW/zcash/zips/nu8-fixes/zips/zip-0239.rst              # zips#1553 (identical to main when fetched 2026-12-11)

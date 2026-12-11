@@ -45,12 +45,6 @@ Searched 2026-12-10; refreshed the same day at activation (OSV over every fetche
   - RUSTSEC-2026-0097 / GHSA-cq8v-f236-94qc (low), `rand` 0.9.0 to 0.9.2 — unsound only when a custom logger calls `rand::rng()` during a reseed. Affected: 0.9.2 (`librustzcash`). Fixed in 0.9.3.
   - GHSA-7gcf-g7xr-8hxj (moderate), `serde_with` 2.3.0 to 3.20.x — `KeyValueMap` serialization panics on empty entries. Bug class: panic on attacker-shaped data. Affected: 3.16.0 (`librustzcash`). Fixed in 3.21.0.
 
-## Implementation facts found after the first search
-
-- The Ledger app (`app-zcash/src/bonsai/`) re-implements Bonsai and BLAKE2 rather than using `zpq-blake2-160`; no review or differential test of it against the reference crate was found apart from `pq-fuzz`'s firmware harnesses.
-- Keystone's firmware locks both `zpq-blake2-160` 0.4.0-rc.2 and the SHA-2 predecessor `zpq-sha2-160` 0.2.0, and compiles against Valar's librustzcash fork rather than upstream.
-- (2026-12-11) ZIP 274 cites Bonsai at `a501c23` as its "specification and reference implementation". That commit is on an unmerged branch (`roman/mac/claude/bonsai-personalized-message-hash`), not `main`, though its verifier files and parameter block match `main`'s. The draft that introduced the signer release rule, valargroup/zips#35, was closed without merging. zakura-common #830 (closed PQ body opcode table) was also closed unmerged, while #822 and #829 were merged.
-
 ## Bugs and attacks in sibling systems (failure-mode hints)
 
 All are cited by ZIP 274 and fetched into `specs/`:

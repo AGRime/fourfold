@@ -32,7 +32,7 @@ Each checklist has its own kind of auditor. A coordinator hands out small batche
 
 | Directory | Checked in | Contents |
 |---|---|---|
-| `ecosystems/<name>/` | yes | The recipe for auditing one system, shared with other auditors: `clone.sh` fetches everything under review, `ECOSYSTEM.md` describes it, `research.md` records past audits and known bugs. `zcash` is built in. |
+| `ecosystems/<name>/` | yes | The recipe for auditing one system, shared with other auditors: `clone.sh` fetches everything under review, `ECOSYSTEM.md` describes it, `research.md` records past audits and known bugs. `zcash` and `nu8` (the Zcash NU8 network upgrade) are built in. |
 | `targets/<name>/` | no | What's under review: the code, its specs, and its security-critical dependencies. Filled by `clone.sh`, or by you. |
 | `context/<name>/` | no | Supplementary material that isn't audited: `TARGET.md` (what's actually checked out; every agent reads it) and past audit reports. |
 | `audits/<slug>/` | no | One audit: its four checklists, the issues found (`issues/plausible/`, `confirmed/`, `invalid/`), proof-of-concept code, and every auditor's run log. Many audits can share one ecosystem. |
@@ -49,7 +49,7 @@ Clone fourfold once and run all your audits in that clone. Start Claude Code the
 
 An ecosystem has to be **defined** once (written to `ecosystems/<name>/`), then **activated** in your clone (fetched into `targets/<name>/`).
 
-**If it's already defined** (`zcash` is built in, or someone committed one), activate it:
+**If it's already defined** (`zcash` and `nu8` are built in, or someone committed one), activate it:
 
 - **`/audit-ecosystem-activate zcash`** clones or updates everything into `targets/zcash/`, refreshes the research, checks that the code builds, and writes `context/zcash/TARGET.md`. Re-run it to pull the latest code.
 
