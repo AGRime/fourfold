@@ -47,22 +47,32 @@ Clone fourfold once and run all your audits in that clone. Start Claude Code the
 
 ### 1. Get an ecosystem ready
 
-An ecosystem has to be **defined** once (written to `ecosystems/<name>/`), then **activated** in your clone (fetched into `targets/<name>/`).
+An ecosystem has to be defined once (written to `ecosystems/<name>/`), then activated in your clone (fetched into `targets/<name>/`).
 
-**If it's already defined** (`zcash` and `nu8` are built in, or someone committed one), activate it:
+#### Already defined
 
-- **`/audit-ecosystem-activate zcash`** clones or updates everything into `targets/zcash/`, refreshes the research, checks that the code builds, and writes `context/zcash/TARGET.md`. Re-run it to pull the latest code.
+`zcash` and `nu8` are built in, and someone may have committed others. Activate it:
 
-**If it's new**, define it, then activate it:
+- `/audit-ecosystem-activate zcash` clones or updates everything into `targets/zcash/`, refreshes the research, checks that the code builds, and writes `context/zcash/TARGET.md`. Re-run it to pull the latest code.
 
-1. **`/audit-ecosystem-new openssl https://github.com/openssl/openssl`** asks what the ecosystem should cover (everything security-relevant, or something narrower), finds every repo, spec, and security-critical dependency in scope, and writes `ecosystems/openssl/`. Review it with `git diff` and commit it.
-2. **`/audit-ecosystem-activate openssl`**
+#### New
 
-**Later**, `/audit-ecosystem-update <name>` brings a definition up to date: new or moved repos, new specs, changed dependencies, new research, and anything audits flagged as missing.
+Define it, then activate it:
 
-**Or skip ecosystems**: clone something into `targets/<name>/<repo>/` and go to step 2. `/audit-init` runs `/audit-context`, which fills in the missing specs and dependencies and writes `TARGET.md`.
+1. `/audit-ecosystem-new openssl https://github.com/openssl/openssl` asks what the ecosystem should cover (everything security-relevant, or something narrower), finds every repo, spec, and security-critical dependency in scope, and writes `ecosystems/openssl/`. Review it with `git diff` and commit it.
+2. `/audit-ecosystem-activate openssl`
 
-Then read `context/<name>/TARGET.md`, especially **Not fetched** and **Agent instructions in targets**.
+#### Keeping it up to date
+
+`/audit-ecosystem-update <name>` brings a definition up to date: new or moved repos, new specs, changed dependencies, new research, and anything audits flagged as missing.
+
+#### Without an ecosystem
+
+Clone something into `targets/<name>/<repo>/` and go to step 2. `/audit-init` runs `/audit-context`, which fills in the missing specs and dependencies and writes `TARGET.md`.
+
+#### Before you go on
+
+Read `context/<name>/TARGET.md`, especially its `Not fetched` and `Agent instructions in targets` sections.
 
 ### 2. Write the property: `/audit-init <slug>`
 
@@ -86,8 +96,8 @@ Gives each plausible issue an adversarial second look and moves it to `confirmed
 
 ### 7. Go around again
 
-- **`/audit-find-blindspots <slug>`** asks what the audit systematically missed. Apply its proposals, then run `/audit-execute` again on the new items.
-- **`/audit-variant-sweep <slug> <issue>`**, after a confirmed bug, finds every other instance of its cause.
+- `/audit-find-blindspots <slug>` asks what the audit systematically missed. Apply its proposals, then run `/audit-execute` again on the new items.
+- `/audit-variant-sweep <slug> <issue>`, after a confirmed bug, finds every other instance of its cause.
 
 Start the next audit, of the same ecosystem or another, with `/audit-init <another-slug>`.
 
@@ -114,7 +124,7 @@ Claude asks for permission to do a lot of things. If you don't want to babysit i
 
 The included devcontainer gives it somewhere to do that with less risk to your host — but read the warning above: it guards against accidents, not against a determined agent. Install the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) VS Code extension, open this repo, and choose **Dev Containers: Reopen in Container**. Inside, `yolo` runs `claude --dangerously-skip-permissions`.
 
-- It has toolchains for most targets. Its egress firewall is **off by default**: audits fetch specs, papers, audit reports, and advisories from hosts nobody can list ahead of time, so the container has the open internet. To restrict it to GitHub, the package registries, and the research sites in `.devcontainer/allowed-domains.txt`, set `DEVC_FIREWALL=on` in `.devcontainer/.env` and rebuild; expect research steps to fail on other hosts.
+- It has toolchains for most targets. Its egress firewall is off by default: audits fetch specs, papers, audit reports, and advisories from hosts nobody can list ahead of time, so the container has the open internet. To restrict it to GitHub, the package registries, and the research sites in `.devcontainer/allowed-domains.txt`, set `DEVC_FIREWALL=on` in `.devcontainer/.env` and rebuild; expect research steps to fail on other hosts.
 - With `--dangerously-skip-permissions`, Claude Code still stops to ask about some deletions it can't fully check, which stalls an unattended audit. The container sets `CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS=1` to remove that prompt too. It has no effect unless you skip permissions; set it empty in `.devcontainer/.env` to keep the prompt.
 - `targets/` must be a real directory inside the container; a symlink to a path on your host won't resolve.
 - It installs the author's Claude statusline and vim config. Set `DEVC_STATUSLINE_REPO=` and `DEVC_DOTFILES_REPO=` in `.devcontainer/.env` to skip them.
