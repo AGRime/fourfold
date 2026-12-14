@@ -4,6 +4,10 @@ This framework audits a codebase against a named security property (e.g. balance
 
 **Audits are strictly isolated.** Every agent operates only on the audit directory it was dispatched for. Do not read any other `audits/<slug>/` directory — other audits have different scope, different property statements, and different seed content; reading them biases your output with a different audit's thinking and wastes tokens. The format you need is defined in this doc and in the command / agent prompts; you do not need an example from another audit.
 
+## Domain overlay: `agrime`
+
+If the **Ecosystem** line at the top of `audits/<slug>/security-properties.md` names `agrime`, read `docs/AGRIME-DOMAIN-NOTES.md` as a mandatory companion to this document. It contains the canonical property names, seed bug patterns, and build/test notes for AGRime's ZK circuits, post-quantum ratchets, formal proofs, cross-chain contracts, and oracle code. Do not load or apply that overlay to `zcash`, `nu8`, or any other ecosystem.
+
 ## Guiding principle
 
 An AI finds a bug when the bug is made **transparent** in its context window — when the code/design evidence and the violated property are both present together. Different bug classes require different contexts. The framework's job is to construct those contexts systematically enough that, for a given security property, any bug violating that property has a good chance of being surfaced.

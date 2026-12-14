@@ -10,6 +10,17 @@ fourfold is a set of Claude Code commands and agents for auditing a codebase aga
 
 Development of fourfold was funded by [Shielded Labs](https://shieldedlabs.net). An earlier, Zcash-only version of fourfold is the harness that found the [Orchard counterfeiting vulnerability](https://shieldedlabs.net/the-orchard-counterfeiting-vulnerability/).
 
+## AGRime customization (this fork)
+
+这个 fork 针对 **AGRime 的代码库**做了定制，不影响原有的 `zcash` / `nu8` 流程。
+
+- 新增 `agrime` 生态：聚焦 ZK 电路与 EVM 等价性、后量子签名与 ratchet、形式化一致性证明、跨链消息合约、预言机与 L2。
+- `ecosystems/agrime/clone.sh` 会把 AGRime 的相关 fork（`pq-ratchets`、`verified-ethereum`、`linera-protocol`、`zetachain`、`protocol-contracts`、`risc0`、`go-quai` 等）和对应 upstream 一起放进 `targets/agrime/`，方便并排读差异。
+- `docs/AGRIME-DOMAIN-NOTES.md` 是 Agent 的领域知识清单：收录常用安全属性模板、pattern-level 失败模式和构建/测试提示。`/audit-init` 会用它来生成更贴合你代码库的种子示例。
+- 真审计前先跑 `/audit-ecosystem-update agrime` 刷新研究资料，再 `/audit-ecosystem-activate agrime`。
+
+原版的上游项目仍由 defuse 维护；本 fork 的改动集中在 `ecosystems/agrime/`、`docs/AGRIME-DOMAIN-NOTES.md`、以及少量命令/文档接线。
+
 ## Security & Privacy Warning
 
 - **Prompt injection.** Large language models are vulnerable to prompt injection attacks. Claude may treat parts of the code you're auditing, the documents it downloads, or the results of its web searches *as instructions* rather than as data, so auditing untrusted code could lead to your system being compromised unless you carefully monitor Claude's behavior. Target repos can also ship their own agent instructions (`CLAUDE.md`, `.claude/`); activation and `/audit-context` list any they find.
@@ -32,7 +43,7 @@ Each checklist has its own kind of auditor. A coordinator hands out small batche
 
 | Directory | Checked in | Contents |
 |---|---|---|
-| `ecosystems/<name>/` | yes | The recipe for auditing one system, shared with other auditors: `clone.sh` fetches everything under review, `ECOSYSTEM.md` describes it, `research.md` records past audits and known bugs. `zcash` and `nu8` (the Zcash NU8 network upgrade) are built in. |
+| `ecosystems/<name>/` | yes | The recipe for auditing one system, shared with other auditors: `clone.sh` fetches everything under review, `ECOSYSTEM.md` describes it, `research.md` records past audits and known bugs. `zcash`, `nu8` (the Zcash NU8 network upgrade), and `agrime` (this fork's ZK / PQ / cross-chain customization) are built in. |
 | `targets/<name>/` | no | What's under review: the code, its specs, and its security-critical dependencies. Filled by `clone.sh`, or by you. |
 | `context/<name>/` | no | Supplementary material that isn't audited: `TARGET.md` (what's actually checked out; every agent reads it) and past audit reports. |
 | `audits/<slug>/` | no | One audit: its four checklists, the issues found (`issues/plausible/`, `confirmed/`, `invalid/`), proof-of-concept code, and every auditor's run log. Many audits can share one ecosystem. |
@@ -51,9 +62,10 @@ An ecosystem has to be defined once (written to `ecosystems/<name>/`), then acti
 
 #### Already defined
 
-`zcash` and `nu8` are built in, and someone may have committed others. Activate it:
+`zcash`, `nu8`, and (in this fork) `agrime` are built in, and someone may have committed others. Activate one:
 
 - `/audit-ecosystem-activate zcash` clones or updates everything into `targets/zcash/`, refreshes the research, checks that the code builds, and writes `context/zcash/TARGET.md`. Re-run it to pull the latest code.
+- `/audit-ecosystem-activate agrime` does the same for AGRime's ZK / PQ / cross-chain forks, writing `context/agrime/TARGET.md`. Run `/audit-ecosystem-update agrime` first to refresh its research.
 
 #### New
 

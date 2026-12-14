@@ -23,6 +23,8 @@ Each audit runs against one ecosystem: the code under review in `targets/<eco>/`
 - If you activated or prepared the ecosystem just now, finish that completely, including its build step, and give the user its report before asking them anything.
 - Show the user the **System** paragraph, the build and test result, and anything under **Not fetched**, **Version drift**, and **Agent instructions in targets**, and ask whether it describes what they want audited. Apply their corrections to `context/<eco>/TARGET.md`.
 
+Once the ecosystem is chosen: if it is `agrime`, read `docs/AGRIME-DOMAIN-NOTES.md` and use its property and failure-mode catalogues when drafting the property and seed examples. Do not load that overlay for any other ecosystem.
+
 ## Step 1: Elicit the security property
 
 Your goal is to help the user write a **precise main security property paragraph**. This is the single most important artifact in the audit — it is the scope boundary every downstream agent will check against. Mediocre property paragraphs silently wreck the audit.
@@ -43,7 +45,7 @@ Ask the user the following, **one question at a time**, waiting for each answer 
 
    Present your draft to the user as: "Here's how I'd formulate this precisely — does this match your intent, or would you adjust?" Apply any corrections they give. If they want the property broader, narrower, or differently worded, revise and present again.
 
-3. **Propose seed examples for the user to critique.** Based on the property and your knowledge of common bug classes in similar systems (drawn from the target's domain — e.g. consensus, cryptographic protocols, ZK circuits and proof systems, P2P networking), propose **5 concrete seed examples of bugs or attacks that would violate this property**. Each should be at the pattern level (not specific line numbers). Present all five at once, and ask: "Do these look right? Add, remove, or adjust any of them." This is a lot lower-friction than asking the user to generate examples from scratch, and the examples are better-grounded in the property class.
+3. **Propose seed examples for the user to critique.** Based on the property and your knowledge of common bug classes in similar systems (drawn from the target's domain — e.g. consensus, cryptographic protocols, ZK circuits and proof systems, P2P networking; for `agrime`, draw specifically from `docs/AGRIME-DOMAIN-NOTES.md`), propose **5 concrete seed examples of bugs or attacks that would violate this property**. Each should be at the pattern level (not specific line numbers). Present all five at once, and ask: "Do these look right? Add, remove, or adjust any of them." This is a lot lower-friction than asking the user to generate examples from scratch, and the examples are better-grounded in the property class.
 
 4. **Ask about out-of-scope areas.** "Are there any areas that touch this property but should not be audited — e.g. because they're audited separately, assumed sound, or under a different team's remit?" This is more targeted than a generic "what's out of scope" question and produces more useful answers.
 
